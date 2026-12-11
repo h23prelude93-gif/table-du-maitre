@@ -1,0 +1,1071 @@
+[
+ {
+  "id": "cloche-noyee",
+  "titre": "La cloche noyée",
+  "duree": 15,
+  "genre": "Mystère",
+  "ton": "Brumeux, un peu inquiétant",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Chaque nuit, une cloche sonne sous l'eau du lac de Valmerle. Cette nuit, elle sonne pour vous.",
+  "but": "Faire taire la cloche avant l'aube en apaisant ou en détruisant l'esprit qui la sonne.",
+  "intro": "Le meunier Brunel vous a payé trois pièces d'argent chacun pour une seule nuit de travail : découvrir pourquoi une cloche sonne, chaque nuit, sous les eaux du lac de Valmerle. Vous voilà dans une barque qui grince, au milieu du lac noir, la lanterne posée à l'avant. Pas un souffle de vent. Puis, juste sous la coque, un son grave et mouillé : DONG. L'eau se met à bouillonner autour de vous, et la barque tangue.",
+  "ouverture": "Les héros sont dans une barque au milieu du lac, au milieu de la nuit, payés par le meunier. La cloche sonne juste sous la coque et l'eau se met à bouillonner.",
+  "etapes": [
+   {
+    "titre": "Le lac qui sonne",
+    "objectif": "Trouver d'où vient le son",
+    "notes": "Un jet de Perception ou de Survie révèle un clocher englouti sous la barque. Des mains d'algues tentent de faire chavirer l'embarcation (sauvegarde de Force)."
+   },
+   {
+    "titre": "Le clocher englouti",
+    "objectif": "Atteindre la cloche",
+    "notes": "Plonger ou utiliser la magie. Dans le clocher, l'esprit d'une sonneuse noyée, Elsa, sonne pour avertir d'un danger que personne n'a écouté il y a 30 ans."
+   },
+   {
+    "titre": "Le choix",
+    "objectif": "Faire taire la cloche",
+    "notes": "Soit les héros promettent de révéler la vérité (le seigneur a fait inonder le village pour un barrage), soit ils combattent l'esprit (2 ou 3 ombres d'eau + l'esprit)."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Elsa la sonneuse",
+    "role": "Esprit de la noyée",
+    "voix": "Murmure mouillé, phrases interrompues par la cloche",
+    "desir": "Que quelqu'un dise enfin la vérité"
+   },
+   {
+    "nom": "Maître Brunel",
+    "role": "Meunier commanditaire",
+    "voix": "Bourru, nerveux",
+    "desir": "Dormir enfin"
+   }
+  ],
+  "rebondissements": [
+   "Le meunier savait : son père a ouvert les vannes.",
+   "La cloche peut servir de puissant objet si on l'emporte, mais l'esprit suit alors son porteur."
+  ],
+  "fins": {
+   "reussite": "La cloche se tait, le lac devient lisse comme un miroir ; Elsa disparaît en souriant.",
+   "echec": "L'aube se lève et le lac engloutit la barque ; les héros se réveillent sur la rive, trempés, la cloche sonne toujours.",
+   "mixte": "La cloche se tait mais l'esprit suit désormais l'un des héros."
+  },
+  "recadrage": [
+   "La cloche sonne plus fort quand les héros s'éloignent du but.",
+   "Elsa apparaît en reflet dans l'eau et montre le clocher.",
+   "Le meunier rappelle que l'aube approche."
+  ],
+  "adversaires": [
+   "Ombre (dans l'eau)",
+   "Zombi noyé",
+   "Elsa : esprit, à apaiser plutôt qu'à combattre"
+  ]
+ },
+ {
+  "id": "marmite-du-roi",
+  "titre": "La marmite du roi gobelin",
+  "duree": 15,
+  "genre": "Humour",
+  "ton": "Absurde et joyeux",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Le roi gobelin Grignote veut un bouillon de héros pour son anniversaire. Vous êtes les héros. Vous êtes dans la marmite.",
+  "but": "Sortir de la marmite et quitter la grotte avant la fin du compte à rebours de l'anniversaire.",
+  "intro": "Vous vous réveillez avec un mal de crâne et une odeur de poireau. Hier soir, une auberge, un tonneau de cidre offert par un drôle de petit bonhomme vert… et maintenant, vous êtes ficelés comme des saucissons dans une énorme marmite d'eau tiède, au fond d'une grotte. Tout autour, une vingtaine de gobelins chantent faux « Joyeux anniversaire, roi Grignote ! ». Sous la marmite, le feu crépite. L'eau commence doucement à chauffer.",
+  "ouverture": "Les héros sont attachés dans une énorme marmite d'eau tiède, entourés de gobelins qui chantent faux. L'eau commence à chauffer.",
+  "etapes": [
+   {
+    "titre": "La marmite",
+    "objectif": "Se libérer",
+    "notes": "Cordes (Acrobaties, Force), gobelin cuisinier distrait, cuillère géante utilisable comme arme."
+   },
+   {
+    "titre": "Le banquet",
+    "objectif": "Traverser la salle du banquet",
+    "notes": "Le roi Grignote est vaniteux : le flatter, lui offrir un « vrai cadeau » ou lui chanter une chanson fonctionne aussi bien que la bagarre."
+   },
+   {
+    "titre": "La sortie",
+    "objectif": "Fuir",
+    "notes": "Tunnel de sortie gardé par le chien-loup du roi, Bisou, qui adore qu'on lui gratte le ventre."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Grignote",
+    "role": "Roi gobelin",
+    "voix": "Aigu, capricieux, parle de lui à la troisième personne",
+    "desir": "Un anniversaire mémorable"
+   },
+   {
+    "nom": "Mirette",
+    "role": "Cuisinière gobeline",
+    "voix": "Fatiguée, sarcastique",
+    "desir": "Qu'on arrête de lui demander des recettes impossibles"
+   }
+  ],
+  "rebondissements": [
+   "Mirette aidera les héros contre la promesse d'une vraie recette.",
+   "Le gâteau d'anniversaire est en fait un mimique."
+  ],
+  "fins": {
+   "reussite": "Les héros s'échappent, peut-être avec le trône du roi ou une invitation à l'anniversaire suivant.",
+   "echec": "Ils sont servis... mais la soupe est jugée trop fade et ils sont relâchés, humiliés.",
+   "mixte": "Ils s'échappent mais Grignote a juré de se venger, avec un chapeau ridicule."
+  },
+  "recadrage": [
+   "Un gobelin crie « Plus que cinq bougies ! »",
+   "Mirette fait un clin d'œil et désigne le tunnel.",
+   "Bisou arrive en bondissant pour jouer."
+  ],
+  "adversaires": [
+   "Gobelin",
+   "Gobelin chef (Grignote)",
+   "Loup (Bisou, le chien-loup)",
+   "Mimique (le gâteau)"
+  ]
+ },
+ {
+  "id": "pont-des-trois-portes",
+  "titre": "Le pont des trois portes",
+  "duree": 15,
+  "genre": "Énigme",
+  "ton": "Féerique et malicieux",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Un pont de pierre au-dessus d'un gouffre. Trois portes. Une seule mène de l'autre côté. Le gardien adore mentir.",
+  "but": "Traverser le pont par la bonne porte.",
+  "intro": "On raconte que de l'autre côté du gouffre de Brumeroc pousse une forêt dorée que personne n'a revue depuis cent ans, et c'est là que votre route vous mène. Le pont de pierre qui l'enjambe paraît solide… jusqu'à ce que vous y posiez le pied : derrière vous, il s'effondre dans le vide. Devant, trois portes se dressent au milieu du pont, une de feu, une de glace, une de lierre. Sur celle du milieu, un tout petit être aux ailes de papillon vous regarde en balançant les jambes.",
+  "ouverture": "Le pont s'effondre derrière les héros dès qu'ils y posent le pied. Devant eux, trois portes et un petit être aux ailes de papillon assis dessus.",
+  "etapes": [
+   {
+    "titre": "Le gardien",
+    "objectif": "Comprendre la règle",
+    "notes": "Le farfadet Bruissel répond toujours par un mensonge le matin et par la vérité le soir ; il ne sait plus quelle heure il est."
+   },
+   {
+    "titre": "Les portes",
+    "objectif": "Tester ou déduire",
+    "notes": "Porte de feu (piège), porte de glace (illusion), porte de lierre (la bonne). Indices : odeur, bruit, chaleur."
+   },
+   {
+    "titre": "L'épreuve",
+    "objectif": "Passer",
+    "notes": "Si les héros trichent, un gardien de pierre s'anime (golem ou gargouille)."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Bruissel",
+    "role": "Farfadet gardien",
+    "voix": "Chantant, rit à ses propres blagues",
+    "desir": "Qu'on lui raconte une histoire qu'il ne connaît pas"
+   }
+  ],
+  "rebondissements": [
+   "Raconter une bonne histoire à Bruissel lui fait révéler la bonne porte.",
+   "La porte de glace mène à un trésor mais pas de l'autre côté."
+  ],
+  "fins": {
+   "reussite": "Le pont réapparaît derrière la bonne porte, menant à une forêt dorée.",
+   "echec": "Les héros se retrouvent au point de départ, un jour plus tard, avec des ailes de papillon temporaires.",
+   "mixte": "Ils passent mais Bruissel garde un objet en souvenir."
+  },
+  "recadrage": [
+   "Le pont se fissure un peu plus.",
+   "Bruissel pose une devinette qui contient un indice.",
+   "Le lierre de la troisième porte frémit."
+  ],
+  "adversaires": [
+   "Gargouille (gardien de pierre, affaiblie : moitié des PV)",
+   "Esprit follet (Bruissel, s'il est mis en colère)"
+  ]
+ },
+ {
+  "id": "diligence",
+  "titre": "Attaque de la diligence",
+  "duree": 20,
+  "genre": "Action",
+  "ton": "Western fantastique",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "La diligence transporte une pierre de lune et un passager mystérieux. Des bandits-loups attaquent au galop.",
+  "but": "Amener la diligence jusqu'au fort avant que les bandits ne s'emparent de la pierre.",
+  "intro": "Vous avez pris place dans la diligence de Rocheval, qui doit atteindre le fort de Pierreguet avant la nuit. En face de vous, un passager silencieux, Sire Corvin, serre contre lui un coffret de bois. Soudain, un carreau d'arbalète siffle : le cocher crie, s'effondre sur son siège, et les chevaux s'emballent. Par la fenêtre, vous voyez des bandits montés sur des loups énormes qui gagnent du terrain, et plus loin, droit devant, la route qui longe le bord d'un ravin.",
+  "ouverture": "Un carreau d'arbalète blesse le cocher, les chevaux s'emballent vers un ravin, et des bandits montés sur des loups géants approchent.",
+  "etapes": [
+   {
+    "titre": "La course",
+    "objectif": "Reprendre les rênes",
+    "notes": "Athlétisme et Dressage pour contrôler les chevaux ; bandits sur le toit."
+   },
+   {
+    "titre": "Le passager",
+    "objectif": "Découvrir le secret",
+    "notes": "Le passager, Sire Corvin, est en fait la cible : il est un loup-garou qui transporte la pierre pour se guérir."
+   },
+   {
+    "titre": "Le pont du fort",
+    "objectif": "Arriver au fort",
+    "notes": "Le chef des bandits, Mâchefer, barre le pont. Négocier, combattre ou foncer."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Sire Corvin",
+    "role": "Passager",
+    "voix": "Poli, trop calme",
+    "desir": "Guérir de sa malédiction"
+   },
+   {
+    "nom": "Mâchefer",
+    "role": "Chef des bandits",
+    "voix": "Rauque, rit fort",
+    "desir": "Vendre la pierre au plus offrant"
+   }
+  ],
+  "rebondissements": [
+   "La pleine lune se lève pendant le trajet.",
+   "Mâchefer est le frère de Corvin."
+  ],
+  "fins": {
+   "reussite": "La diligence passe la herse du fort, Corvin est guéri ou protégé.",
+   "echec": "Les bandits volent la pierre ; Corvin se transforme sous la lune.",
+   "mixte": "La pierre est perdue mais les deux frères sont réconciliés."
+  },
+  "recadrage": [
+   "Un hurlement : les bandits gagnent du terrain.",
+   "Le fort apparaît à l'horizon, ses torches allumées.",
+   "Corvin tousse et ses yeux brillent."
+  ],
+  "adversaires": [
+   "Bandit",
+   "Loup (montures des bandits)",
+   "Bandit, capitaine (Mâchefer)",
+   "Corvin en loup-garou : menace à fuir, pas un combat"
+  ]
+ },
+ {
+  "id": "bibliotheque",
+  "titre": "La bibliothèque qui mord",
+  "duree": 20,
+  "genre": "Exploration",
+  "ton": "Fantaisie loufoque",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Le grimoire le plus dangereux du royaume s'est échappé de sa chaîne. Il mange les autres livres.",
+  "but": "Recapturer le grimoire avant la fermeture de la bibliothèque à minuit.",
+  "intro": "La Grande Bibliothèque de Lumepage ferme à minuit, et il est onze heures. Dame Ostrelle, la bibliothécaire, vous a fait venir en urgence : le Grimoire Vorace, le livre le plus dangereux du royaume, a rongé sa chaîne. Au moment où vous entrez, une pluie de pages déchirées tombe des étagères, et un grondement de reliure affamée résonne quelque part dans les rayons. Dame Ostrelle vous tend un filet à papillons, un sifflet et un regard désespéré.",
+  "ouverture": "Une pluie de pages déchirées tombe des étagères ; la bibliothécaire vous tend un filet à papillons et un sifflet.",
+  "etapes": [
+   {
+    "titre": "Les rayonnages",
+    "objectif": "Suivre la trace",
+    "notes": "Livres volants agressifs, échelles mobiles, rayon des contes où les personnages sortent des pages."
+   },
+   {
+    "titre": "La salle des cartes",
+    "objectif": "Coincer le grimoire",
+    "notes": "Le grimoire se cache dans un atlas ; il peut téléporter les héros dans une carte (une île, un désert) pour un instant."
+   },
+   {
+    "titre": "Le grand catalogue",
+    "objectif": "Le refermer",
+    "notes": "Le grimoire a grossi : combat ou énigme (lui lire sa propre fin)."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Dame Ostrelle",
+    "role": "Bibliothécaire",
+    "voix": "Chuchote toujours, même en criant",
+    "desir": "Le silence"
+   },
+   {
+    "nom": "Le Grimoire Vorace",
+    "role": "Livre vivant",
+    "voix": "Grave, gourmand",
+    "desir": "Tout savoir"
+   }
+  ],
+  "rebondissements": [
+   "Le grimoire veut seulement lire sa propre fin, cachée par son auteur.",
+   "Un héros est aspiré dans une page et doit être sauvé."
+  ],
+  "fins": {
+   "reussite": "Le grimoire est enchaîné, repu ; Dame Ostrelle offre une carte de lecteur à vie.",
+   "echec": "Minuit sonne : la bibliothèque est engloutie dans le livre.",
+   "mixte": "Le grimoire est capturé mais a mangé un chapitre d'histoire du royaume."
+  },
+  "recadrage": [
+   "Une page arrachée vole avec une flèche dessinée dessus.",
+   "Dame Ostrelle chuchote : « La salle des cartes... »",
+   "L'horloge sonne onze heures et demie."
+  ],
+  "adversaires": [
+   "Livre volant (comme une épée volante)",
+   "Armure animée",
+   "Le Grimoire Vorace (comme une mimique)"
+  ]
+ },
+ {
+  "id": "tournoi",
+  "titre": "Le tournoi truqué",
+  "duree": 20,
+  "genre": "Social",
+  "ton": "Chevaleresque et rusé",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Le champion du tournoi a une lance enchantée et le prix est la main du duc pour son fils. Il faut révéler la tricherie.",
+  "but": "Prouver la tricherie avant la finale ou gagner la joute.",
+  "intro": "Le grand tournoi du duc de Brisemont bat son plein, et le prix est énorme : la main du fils du duc et une terre à vie. Vous êtes dans les tribunes quand le champion, Sire Aldric, désarçonne son adversaire si violemment que le malheureux traverse une tente. La foule hurle de joie, mais vous, vous avez vu quelque chose : une lueur bleue a couru le long de la lance d'Aldric au moment de l'impact. Un petit écuyer, en bas des gradins, a l'air de l'avoir vue aussi.",
+  "ouverture": "La foule hurle : le champion Sire Aldric vient de désarçonner un adversaire si fort que celui-ci a traversé une tente.",
+  "etapes": [
+   {
+    "titre": "Les tribunes",
+    "objectif": "Trouver des indices",
+    "notes": "Écuyer bavard, forgeron effrayé, rune sous la lance."
+   },
+   {
+    "titre": "Les écuries",
+    "objectif": "Obtenir une preuve",
+    "notes": "Discrétion ou bluff ; la lance est gardée par un mage engagé."
+   },
+   {
+    "titre": "La finale",
+    "objectif": "Exposer ou battre Aldric",
+    "notes": "Un héros peut s'inscrire et jouter (3 passes, jets opposés)."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Sire Aldric",
+    "role": "Champion tricheur",
+    "voix": "Charmeur, arrogant",
+    "desir": "Épouser l'héritier pour ses terres"
+   },
+   {
+    "nom": "Pip",
+    "role": "Écuyer",
+    "voix": "Bégaie, très honnête",
+    "desir": "Devenir chevalier"
+   }
+  ],
+  "rebondissements": [
+   "Le duc lui-même a fourni la lance.",
+   "Pip peut témoigner si on le protège."
+  ],
+  "fins": {
+   "reussite": "Aldric est démasqué, la foule acclame les héros.",
+   "echec": "Aldric gagne et fait chasser les héros de la ville.",
+   "mixte": "La tricherie est prouvée mais le duc couvre l'affaire et devient un ennemi."
+  },
+  "recadrage": [
+   "Les trompettes annoncent la finale.",
+   "Pip tire sur la manche d'un héros.",
+   "La lance d'Aldric brille d'une lueur bleue suspecte."
+  ],
+  "adversaires": [
+   "Garde",
+   "Malfrat (homme de main d'Aldric)",
+   "Apprenti mage (seulement des sorts mineurs)",
+   "Sire Aldric (chevalier, uniquement en joute)"
+  ]
+ },
+ {
+  "id": "crypte-renard",
+  "titre": "La crypte du Renard",
+  "duree": 30,
+  "genre": "Donjon",
+  "ton": "Aventure classique",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Le voleur légendaire Renard a caché son butin dans sa propre tombe. Les pièges sont toujours actifs. Et lui aussi.",
+  "but": "Récupérer le Collier des Sept Lunes dans la crypte.",
+  "intro": "Le Renard, le plus grand voleur de l'histoire du royaume, s'est fait enterrer avec son trésor, dont le fameux Collier des Sept Lunes. Vous avez trouvé l'entrée de sa crypte sous un vieux puits. Une dalle cède sous vos pieds : vous dévalez un toboggan de pierre et atterrissez dans une salle pleine d'os. Derrière vous, la porte de la crypte se referme avec un claquement. Sur le mur, une inscription : « Bienvenue, chers collègues. Personne n'est jamais ressorti. »",
+  "ouverture": "Les héros dévalent un toboggan de pierre et atterrissent dans une salle pleine d'os : la porte de la crypte vient de se refermer.",
+  "etapes": [
+   {
+    "titre": "Le couloir des dalles",
+    "objectif": "Passer les pièges",
+    "notes": "Dalles piégées, fléchettes, une énigme gravée : « Je vole sans ailes. »"
+   },
+   {
+    "titre": "La salle des miroirs",
+    "objectif": "Trouver le vrai chemin",
+    "notes": "Illusions, double maléfique d'un héros."
+   },
+   {
+    "titre": "Les gardiens",
+    "objectif": "Vaincre ou contourner",
+    "notes": "Squelettes en armure de garde ; un levier peut les rendormir."
+   },
+   {
+    "titre": "Le tombeau",
+    "objectif": "Prendre le collier",
+    "notes": "Le fantôme du Renard propose un pari : un jeu de dés ou de devinettes pour le collier."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Le Renard",
+    "role": "Fantôme du voleur",
+    "voix": "Élégant, rieur, ironique",
+    "desir": "Qu'on le batte loyalement au jeu"
+   }
+  ],
+  "rebondissements": [
+   "Le collier est un faux ; le vrai est sur le fantôme.",
+   "Un rival, Bertrand la Fouine, suit les héros depuis le début."
+  ],
+  "fins": {
+   "reussite": "Les héros sortent avec le collier et l'estime du Renard.",
+   "echec": "La crypte s'effondre ; les héros s'échappent les mains vides.",
+   "mixte": "Ils ont le collier, mais la Fouine aussi a pris quelque chose."
+  },
+  "recadrage": [
+   "Un rire résonne et une flèche dessinée apparaît sur le mur.",
+   "La Fouine prend de l'avance.",
+   "Le plafond commence à descendre."
+  ],
+  "adversaires": [
+   "Squelette",
+   "Mimique (faux coffre)",
+   "Gelée ocre",
+   "Le Renard : fantôme qui parie, ne combat pas"
+  ]
+ },
+ {
+  "id": "auberge-tempete",
+  "titre": "Meurtre à l'auberge de la Tempête",
+  "duree": 30,
+  "genre": "Enquête",
+  "ton": "Huis clos, suspense",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Une tempête de neige bloque l'auberge. Le marchand le plus riche du col est retrouvé mort. Personne n'est sorti.",
+  "but": "Démasquer l'assassin avant qu'il ne frappe encore.",
+  "intro": "La tempête de neige vous a forcés à vous arrêter à l'auberge de la Tempête, au sommet du col. Autour du feu, d'autres voyageurs bloqués comme vous : un riche marchand, Gaspard, sa nièce Lisette, son garde du corps Brann, un barde nommé Fifrelin et une prêtresse, Sœur Ilda. Vers minuit, un cri déchire l'auberge. L'aubergiste ouvre la porte de la chambre 3 : Gaspard est mort dans son lit, une plume noire à la main. Personne n'a pu sortir par cette tempête. Le coupable est encore parmi vous.",
+  "ouverture": "Un cri déchire la nuit ; l'aubergiste ouvre la porte de la chambre 3 : le marchand Gaspard est mort, une plume noire à la main.",
+  "etapes": [
+   {
+    "titre": "La scène du crime",
+    "objectif": "Recueillir les indices",
+    "notes": "Plume noire, fenêtre fermée de l'intérieur, verre de vin à l'odeur d'amande."
+   },
+   {
+    "titre": "Les témoins",
+    "objectif": "Interroger",
+    "notes": "Quatre suspects : la nièce, le garde du corps, le barde, la prêtresse."
+   },
+   {
+    "titre": "La deuxième victime",
+    "objectif": "Empêcher le prochain meurtre",
+    "notes": "Les lumières s'éteignent ; quelqu'un tente d'étouffer le garde du corps."
+   },
+   {
+    "titre": "La révélation",
+    "objectif": "Accuser",
+    "notes": "La coupable est la prêtresse, Sœur Ilda, en réalité une métamorphe (doppelganger) qui veut l'héritage."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Sœur Ilda",
+    "role": "Prêtresse (coupable)",
+    "voix": "Douce, prie beaucoup",
+    "desir": "L'héritage du marchand"
+   },
+   {
+    "nom": "Lisette",
+    "role": "Nièce",
+    "voix": "Sèche, en colère",
+    "desir": "Récupérer l'auberge de sa mère"
+   },
+   {
+    "nom": "Brann",
+    "role": "Garde du corps",
+    "voix": "Grave, culpabilisé",
+    "desir": "Se racheter"
+   },
+   {
+    "nom": "Fifrelin",
+    "role": "Barde",
+    "voix": "Théâtral",
+    "desir": "Écrire la chanson de ce drame"
+   }
+  ],
+  "rebondissements": [
+   "Lisette a menti sur son alibi pour cacher une liaison avec le barde.",
+   "La vraie Sœur Ilda est ligotée dans la cave."
+  ],
+  "fins": {
+   "reussite": "La métamorphe est démasquée et vaincue ; la vraie prêtresse est sauvée.",
+   "echec": "Elle s'enfuit dans la tempête sous les traits d'un héros.",
+   "mixte": "Démasquée, elle s'enfuit en emportant le testament."
+  },
+  "recadrage": [
+   "Une nouvelle plume noire apparaît dans la chambre d'un héros.",
+   "Le barde se souvient d'un détail.",
+   "Un bruit vient de la cave."
+  ],
+  "adversaires": [
+   "Doppelganger (Sœur Ilda, affaiblie : moitié des PV)",
+   "Loup (des neiges, dehors)"
+  ]
+ },
+ {
+  "id": "siege-moulins",
+  "titre": "Le siège des Moulins",
+  "duree": 30,
+  "genre": "Défense",
+  "ton": "Héroïque",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Une horde d'hommes-rats marche sur le village des Moulins. Vous avez une heure pour organiser la défense.",
+  "but": "Tenir le village jusqu'au lever du soleil ou chasser le chef de la horde.",
+  "intro": "Vous faisiez halte au village des Moulins, avec ses grandes ailes de bois qui tournent dans le vent, quand les cloches se mettent à sonner l'alarme. Au loin, dans les champs de blé, des centaines de petites lumières rouges approchent : des yeux. Une horde d'hommes-rats marche sur le village. Le maire, livide, vous attrape par le bras : « Vous êtes des aventuriers, non ? Ils seront là dans une heure. Dites-nous quoi faire. »",
+  "ouverture": "Les cloches sonnent l'alarme : au loin, des centaines de petites lumières rouges approchent dans les champs de blé.",
+  "etapes": [
+   {
+    "titre": "Préparatifs",
+    "objectif": "Organiser la défense",
+    "notes": "Les héros choisissent 3 préparatifs : barricades, pièges, entraîner les fermiers, inonder les champs avec les moulins."
+   },
+   {
+    "titre": "Première vague",
+    "objectif": "Repousser l'assaut",
+    "notes": "Combat rapide ; chaque préparatif réussi retire des ennemis."
+   },
+   {
+    "titre": "Le traître",
+    "objectif": "Neutraliser le saboteur",
+    "notes": "Le meunier Odric ouvre la porte : sa fille est otage des rats."
+   },
+   {
+    "titre": "Le chef",
+    "objectif": "Vaincre le Roi Rat",
+    "notes": "Un rat-garou monté sur une charrette de fromage, entouré de nuées de rats."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Odric",
+    "role": "Meunier sous contrainte",
+    "voix": "Tremblant",
+    "desir": "Sauver sa fille Ninon"
+   },
+   {
+    "nom": "Le Roi Rat",
+    "role": "Rat-garou chef de horde",
+    "voix": "Siffle, ricane",
+    "desir": "Le grenier à blé du royaume"
+   }
+  ],
+  "rebondissements": [
+   "La fille du meunier est dans la charrette du Roi Rat.",
+   "Les moulins peuvent être utilisés comme catapultes."
+  ],
+  "fins": {
+   "reussite": "Le soleil se lève sur un village intact ; on vous offre du pain pour la vie.",
+   "echec": "Le village tombe, mais les villageois fuient grâce aux héros.",
+   "mixte": "Le village est sauvé mais un moulin brûle."
+  },
+  "recadrage": [
+   "Un tambour de guerre résonne.",
+   "Un enfant accourt : « Ils arrivent par le moulin ! »",
+   "La lune descend vers l'horizon."
+  ],
+  "adversaires": [
+   "Rat géant",
+   "Nuée de rats",
+   "Rat-garou (le Roi Rat, affaibli : moitié des PV)"
+  ]
+ },
+ {
+  "id": "oeuf-dragon",
+  "titre": "L'œuf de la dragonne",
+  "duree": 60,
+  "genre": "Aventure",
+  "ton": "Épique et émouvant",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Des braconniers ont volé l'œuf d'une dragonne d'argent. Si l'œuf n'est pas rendu avant demain, elle rasera la vallée.",
+  "but": "Rendre l'œuf intact à la dragonne avant l'aube.",
+  "intro": "Le village de Clairval est en fête pour la foire du printemps quand le ciel s'assombrit. Une immense dragonne d'argent se pose sur la place, renverse la fontaine d'un coup de queue et fait trembler les vitres de sa voix : « Des voleurs ont pris mon œuf. Rendez-le-moi avant l'aube, ou cette vallée gèlera pour mille ans. » Tous les villageois se tournent vers vous, les seuls à porter une arme.",
+  "ouverture": "La dragonne Céleste se pose sur la place du village, renverse la fontaine et parle d'une voix qui fait trembler les vitres : « Mon œuf. Avant l'aube. »",
+  "etapes": [
+   {
+    "titre": "La piste",
+    "objectif": "Trouver les braconniers",
+    "notes": "Traces de charrette, témoin ivre à la taverne, plumes de griffon."
+   },
+   {
+    "titre": "La forêt",
+    "objectif": "Traverser",
+    "notes": "Embuscade de loups dressés, rivière en crue, ermite qui connaît un raccourci."
+   },
+   {
+    "titre": "Le camp",
+    "objectif": "Récupérer l'œuf",
+    "notes": "Camp fortifié de braconniers ; l'œuf est presque éclos (chaleur)."
+   },
+   {
+    "titre": "L'éclosion",
+    "objectif": "Protéger le dragonnet",
+    "notes": "L'œuf éclot ; le dragonnet s'attache à un héros (empreinte). Le dragonnet est un allié, jamais un ennemi."
+   },
+   {
+    "titre": "Le retour",
+    "objectif": "Rendre le petit",
+    "notes": "Le chef braconnier, Varg, poursuit les héros avec un griffon."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Céleste",
+    "role": "Dragonne d'argent",
+    "voix": "Majestueuse, lente, chaque mot pèse",
+    "desir": "Son enfant, et le respect"
+   },
+   {
+    "nom": "Varg",
+    "role": "Chef braconnier",
+    "voix": "Pragmatique, cynique",
+    "desir": "Vendre le dragonnet à un mage"
+   },
+   {
+    "nom": "Mère Ronce",
+    "role": "Ermite",
+    "voix": "Vieille, rieuse",
+    "desir": "Qu'on la laisse en paix avec ses abeilles"
+   }
+  ],
+  "rebondissements": [
+   "Le dragonnet croit qu'un héros est sa mère.",
+   "Varg a été engagé par le conseiller du seigneur local."
+  ],
+  "fins": {
+   "reussite": "Céleste récupère son petit et offre une écaille d'argent à chaque héros.",
+   "echec": "L'aube se lève sans œuf : la dragonne gèle la vallée, les héros doivent évacuer.",
+   "mixte": "Le petit est rendu, mais il revient voir son héros préféré chaque printemps."
+  },
+  "recadrage": [
+   "La dragonne survole la forêt, son ombre passe sur les héros.",
+   "Le dragonnet piaille et indique une direction.",
+   "Les cloches de l'aube approchent."
+  ],
+  "adversaires": [
+   "Bandit",
+   "Loup (dressé)",
+   "Bandit, capitaine (Varg)",
+   "Griffon (monture de Varg, seulement à la fin)"
+  ]
+ },
+ {
+  "id": "mines-de-cristal",
+  "titre": "Les mines chantantes",
+  "duree": 60,
+  "genre": "Donjon",
+  "ton": "Mystère souterrain",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Les mineurs de Pierrevive ont disparu. Depuis, la mine chante la nuit.",
+  "but": "Retrouver les mineurs et faire cesser le chant.",
+  "intro": "Les mineurs de Pierrevive ont disparu il y a trois jours, et depuis, la mine chante la nuit, une mélodie douce et triste qui monte du puits. La contremaîtresse Hulda vous a engagés pour les retrouver. Elle vous tend une lampe, vous pousse dans le monte-charge et lâche le frein. La cabine descend beaucoup trop vite dans le noir, et, tout en bas, le chant commence.",
+  "ouverture": "Le contremaître vous tend une lampe et vous pousse dans le monte-charge qui descend trop vite. Le chant commence.",
+  "etapes": [
+   {
+    "titre": "Les galeries",
+    "objectif": "Trouver les premiers indices",
+    "notes": "Pioches abandonnées, cristaux qui vibrent, mineur figé en cristal."
+   },
+   {
+    "titre": "Le lac souterrain",
+    "objectif": "Traverser",
+    "notes": "Radeau, créatures aveugles, écho qui révèle les passages."
+   },
+   {
+    "titre": "La grotte du chant",
+    "objectif": "Trouver la source",
+    "notes": "Un nothic s'est installé dans la grotte ; prisonnier d'un cristal-cœur, il transforme les mineurs en statues qui chantent pour appeler à l'aide."
+   },
+   {
+    "titre": "Le sauvetage",
+    "objectif": "Libérer les mineurs",
+    "notes": "Briser le cristal-cœur libère tout le monde mais fait s'effondrer la grotte."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Contremaître Hulda",
+    "role": "Commanditaire",
+    "voix": "Rude, inquiète",
+    "desir": "Retrouver son frère Tobbe"
+   },
+   {
+    "nom": "Tobbe",
+    "role": "Mineur à demi cristallisé",
+    "voix": "Chante au lieu de parler",
+    "desir": "Revoir le soleil"
+   }
+  ],
+  "rebondissements": [
+   "Le chant est un appel à l'aide de la créature, elle-même prisonnière.",
+   "Hulda a creusé trop profond malgré les avertissements."
+  ],
+  "fins": {
+   "reussite": "Les mineurs sortent au soleil ; la mine est sauvée.",
+   "echec": "Les héros s'échappent de justesse, la mine est condamnée.",
+   "mixte": "Les mineurs sont libres mais la créature est désormais en liberté."
+  },
+  "recadrage": [
+   "Le chant devient plus fort dans une direction.",
+   "Une lumière bleue clignote au fond d'un tunnel.",
+   "Tobbe montre le chemin en chantant."
+  ],
+  "adversaires": [
+   "Rat géant (des galeries)",
+   "Gelée ocre",
+   "Grick",
+   "Nothic (créature du chant, prisonnière)"
+  ]
+ },
+ {
+  "id": "bal-masque",
+  "titre": "Le bal des masques d'argent",
+  "duree": 60,
+  "genre": "Intrigue",
+  "ton": "Élégant, cape et épée",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Au bal de la comtesse, quelqu'un va empoisonner l'ambassadeur à minuit. Vous êtes invités. Vos masques ne cachent pas tout.",
+  "but": "Empêcher l'empoisonnement de l'ambassadeur et découvrir le commanditaire.",
+  "intro": "Vous avez reçu une invitation au bal masqué de la comtesse Valériane, et une rumeur : quelqu'un veut empêcher la paix entre le royaume et l'ambassadeur Oruk, invité d'honneur ce soir. Vous entrez masqués dans une salle de bal éclatante de chandelles. Un serveur vous frôle, vous glisse un billet dans la main et disparaît dans la foule. Sur le papier, trois mots : « Minuit. La coupe d'or. Faites vite. » L'horloge marque onze heures.",
+  "ouverture": "Les héros entrent masqués dans la salle de bal ; un serveur leur glisse un billet : « Minuit. La coupe d'or. Faites vite. »",
+  "etapes": [
+   {
+    "titre": "La salle de bal",
+    "objectif": "Identifier les menaces",
+    "notes": "Danse, conversations, vin. Indices sur trois suspects."
+   },
+   {
+    "titre": "Les coulisses",
+    "objectif": "Trouver le poison",
+    "notes": "Cuisines, cave, garde-robe ; un chat noir sait tout."
+   },
+   {
+    "titre": "Le duel",
+    "objectif": "Gagner du temps",
+    "notes": "Un duelliste provoque un héros pour l'empêcher d'agir."
+   },
+   {
+    "titre": "Minuit",
+    "objectif": "Sauver l'ambassadeur",
+    "notes": "La coupe d'or est empoisonnée ; l'empoisonneuse est la comtesse elle-même."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Comtesse Valériane",
+    "role": "Hôtesse, commanditaire",
+    "voix": "Charmante, rit derrière son éventail",
+    "desir": "Une guerre qui l'enrichira"
+   },
+   {
+    "nom": "Ambassadeur Oruk",
+    "role": "Cible",
+    "voix": "Bourru, franc",
+    "desir": "Signer la paix"
+   },
+   {
+    "nom": "Silas",
+    "role": "Serveur informateur",
+    "voix": "Rapide, nerveux",
+    "desir": "Quitter la ville"
+   }
+  ],
+  "rebondissements": [
+   "Le chat noir est un familier qui espionne pour un tiers.",
+   "L'ambassadeur sait déjà tout et teste les héros."
+  ],
+  "fins": {
+   "reussite": "L'ambassadeur est sauvé, la comtesse arrêtée, la paix signée.",
+   "echec": "L'ambassadeur s'effondre ; la guerre est déclarée.",
+   "mixte": "L'ambassadeur survit mais la comtesse s'enfuit par un passage secret."
+  },
+  "recadrage": [
+   "L'horloge sonne onze heures trois quarts.",
+   "Silas fait tomber un plateau pour attirer l'attention.",
+   "La comtesse lève sa coupe vers l'ambassadeur."
+  ],
+  "adversaires": [
+   "Garde",
+   "Malfrat (duelliste)",
+   "Espion (l'empoisonneur)"
+  ]
+ },
+ {
+  "id": "navire-fantome",
+  "titre": "Le navire qui revenait chaque année",
+  "duree": 60,
+  "genre": "Horreur",
+  "ton": "Sombre, marin",
+  "niveau": "1 à 3 (héros créés au niveau 1)",
+  "pitch": "Chaque année, un navire fantôme accoste à Port-Brume et emmène un enfant. Cette année, c'est la fille du maire.",
+  "but": "Ramener l'enfant et briser la malédiction du navire.",
+  "intro": "Chaque année, la nuit du grand brouillard, un navire fantôme accoste à Port-Brume et emmène un enfant. Cette année, c'est Lina, la fille du maire, qui a disparu. Le maire vous a suppliés de la ramener. Vous attendez sur le quai, dans un brouillard si épais que vous ne voyez plus vos pieds. Des voiles déchirées surgissent de la brume, sans un bruit, et une passerelle de bois pourri s'abaisse toute seule devant vous.",
+  "ouverture": "Le brouillard couvre le port ; une passerelle de bois pourri s'abaisse toute seule devant les héros.",
+  "etapes": [
+   {
+    "titre": "Le pont",
+    "objectif": "Monter à bord",
+    "notes": "Marins fantômes qui rejouent leur dernière nuit."
+   },
+   {
+    "titre": "La cale",
+    "objectif": "Trouver l'enfant",
+    "notes": "Pièges de cordes, eau qui monte, berceuse chantée."
+   },
+   {
+    "titre": "La cabine du capitaine",
+    "objectif": "Comprendre la malédiction",
+    "notes": "Le capitaine a trahi son équipage pour sauver sa fille, morte en mer ; il cherche une enfant pour la remplacer."
+   },
+   {
+    "titre": "Le naufrage",
+    "objectif": "Briser la malédiction",
+    "notes": "Rendre la poupée de sa fille au capitaine, ou couler le navire."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Capitaine Morvan",
+    "role": "Spectre du capitaine",
+    "voix": "Brisé, tendre puis furieux",
+    "desir": "Revoir sa fille"
+   },
+   {
+    "nom": "Lina",
+    "role": "Fille du maire",
+    "voix": "Courageuse, curieuse",
+    "desir": "Rentrer chez elle"
+   }
+  ],
+  "rebondissements": [
+   "La poupée est au fond de la cale, sous l'eau.",
+   "Le maire avait passé un pacte avec le capitaine des années plus tôt."
+  ],
+  "fins": {
+   "reussite": "Le capitaine pleure et disparaît ; le navire s'évapore dans l'aube.",
+   "echec": "Le navire repart avec Lina et un héros.",
+   "mixte": "Lina est sauvée, le navire reviendra l'an prochain."
+  },
+  "recadrage": [
+   "La berceuse se fait entendre plus près.",
+   "Le navire tangue : il est en train de repartir.",
+   "Lina laisse tomber un ruban rouge pour marquer son chemin."
+  ],
+  "adversaires": [
+   "Zombi (marin noyé)",
+   "Ombre",
+   "Spectre (le capitaine Morvan, à apaiser plutôt qu'à combattre)"
+  ]
+ },
+ {
+  "id": "faille-tempete",
+  "titre": "Les Terres de la Faille",
+  "duree": 0,
+  "genre": "Campagne",
+  "ton": "Exploration et héroïsme",
+  "niveau": "1 et plus (commence au niveau 1)",
+  "pitch": "Une faille s'est ouverte dans le ciel au-dessus du royaume de Vallombre. Des îles volantes sont tombées, pleines de ruines et de monstres. Vous êtes la première compagnie d'explorateurs.",
+  "but": "À long terme : découvrir ce qui a ouvert la faille et la refermer avant qu'elle n'engloutisse le royaume. Chaque séance a son propre objectif.",
+  "intro": "Il y a un an, une faille s'est ouverte dans le ciel du royaume de Vallombre, et des îles volantes en sont tombées, pleines de ruines et de monstres. Vous venez d'être engagés par Maîtresse Ysolde comme la toute première compagnie d'explorateurs du royaume. Ce matin, elle vous réunit dans son bureau encombré de cartes : une île vient de s'écraser près du village de Fond-du-Val, et elle fume encore. Vous êtes les premiers sur place.",
+  "ouverture": "Votre première mission : une île volante vient de s'écraser près du village de Fond-du-Val. Elle fume encore.",
+  "etapes": [
+   {
+    "titre": "Arc 1 : Les îles tombées",
+    "objectif": "Explorer trois îles et trouver le fragment d'étoile",
+    "notes": "Ruines anciennes, créatures célestes égarées, pillards rivaux."
+   },
+   {
+    "titre": "Arc 2 : La guilde des cartographes",
+    "objectif": "S'allier ou s'opposer à la guilde",
+    "notes": "Politique, trahison, cartes célestes."
+   },
+   {
+    "titre": "Arc 3 : Au-delà de la faille",
+    "objectif": "Entrer dans la faille",
+    "notes": "Le royaume d'origine des îles, un monde suspendu ; l'antagoniste, le Prince Fêlé, veut faire tomber le ciel entier."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Maîtresse Ysolde",
+    "role": "Patronne de la compagnie",
+    "voix": "Directe, ironique",
+    "desir": "La gloire et des cartes complètes"
+   },
+   {
+    "nom": "Le Prince Fêlé",
+    "role": "Antagoniste lointain",
+    "voix": "Voix double, calme",
+    "desir": "Ramener son monde au sol"
+   }
+  ],
+  "rebondissements": [
+   "Un héros fait des rêves de la faille.",
+   "La guilde cache qu'elle a provoqué la première chute."
+  ],
+  "fins": {
+   "reussite": "La faille est refermée et le ciel recousu.",
+   "echec": "Le ciel tombe et le royaume devient une terre de ruines volantes.",
+   "mixte": "La faille reste ouverte mais stable, un nouveau monde à explorer."
+  },
+  "recadrage": [
+   "Une nouvelle île tombe, visible de partout.",
+   "Ysolde envoie un message urgent.",
+   "Le fragment d'étoile brille quand un indice est proche."
+  ],
+  "adversaires": [
+   "Gobelin (pillards)",
+   "Harpie",
+   "Gargouille (arc 2)",
+   "Manticore (arc 3)"
+  ]
+ },
+ {
+  "id": "couronne-brisee",
+  "titre": "La couronne brisée",
+  "duree": 0,
+  "genre": "Campagne",
+  "ton": "Intrigue et guerre",
+  "niveau": "1 et plus (commence au niveau 1)",
+  "pitch": "Le vieux roi est mort sans héritier. Sa couronne s'est brisée en cinq morceaux, chacun emporté par un prétendant. Qui la reformera ?",
+  "but": "À long terme : décider qui portera la couronne, ou si le royaume en aura encore une.",
+  "intro": "Le vieux roi Aldémar est mort sans héritier. Vous êtes dans la foule de la cathédrale de Valmire pour ses funérailles, au milieu des nobles, des soldats et des curieux. Au moment où le cercueil descend dans la crypte, la couronne posée dessus se brise en cinq morceaux avec un craquement sec. Quatre éclats roulent aux pieds de quatre grands personnages de la cour. Le cinquième vole dans les airs et retombe, tiède et palpitant, dans les mains de l'un d'entre vous. Toute la cour se tourne vers vous.",
+  "ouverture": "Aux funérailles du roi, un morceau de couronne tombe dans les mains d'un des héros. Toute la cour se tourne vers vous.",
+  "etapes": [
+   {
+    "titre": "Arc 1 : Les cinq prétendants",
+    "objectif": "Rencontrer les prétendants",
+    "notes": "Une générale (Armande), un prêtre (Frère Anselme), une marchande (Dame Sabeline), le bâtard du roi (Corentin) et une sorcière (Mère Sorgue)."
+   },
+   {
+    "titre": "Arc 2 : Les alliances",
+    "objectif": "Réunir des morceaux",
+    "notes": "Quêtes pour gagner la confiance de chacun, trahisons."
+   },
+   {
+    "titre": "Arc 3 : Le couronnement",
+    "objectif": "Reformer la couronne",
+    "notes": "La couronne choisit son porteur ; elle abrite l'esprit du premier roi."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Générale Armande",
+    "role": "Prétendante",
+    "voix": "Ordres secs",
+    "desir": "L'ordre avant tout"
+   },
+   {
+    "nom": "Frère Anselme",
+    "role": "Prétendant",
+    "voix": "Doux, fanatique",
+    "desir": "Un royaume pieux"
+   },
+   {
+    "nom": "Dame Sabeline",
+    "role": "Prétendante marchande",
+    "voix": "Calculatrice, amusée",
+    "desir": "Le commerce libre"
+   },
+   {
+    "nom": "Corentin",
+    "role": "Bâtard du roi, prétendant",
+    "voix": "Moqueur, blessé",
+    "desir": "Être reconnu par la cour"
+   },
+   {
+    "nom": "Mère Sorgue",
+    "role": "Sorcière des marais, prétendante",
+    "voix": "Lente, chuchotée",
+    "desir": "Que la couronne ne revienne à personne"
+   }
+  ],
+  "rebondissements": [
+   "Le morceau du héros fait de lui un prétendant légitime.",
+   "Le roi n'est peut-être pas mort."
+  ],
+  "fins": {
+   "reussite": "Un souverain juste est couronné, peut-être un héros.",
+   "echec": "La guerre civile éclate.",
+   "mixte": "Un conseil remplace la couronne."
+  },
+  "recadrage": [
+   "Un messager porte un sceau d'un prétendant.",
+   "Le morceau de couronne chauffe près d'un autre morceau.",
+   "Un assassin tente sa chance."
+  ],
+  "adversaires": [
+   "Garde",
+   "Malfrat",
+   "Espion",
+   "Chevalier (arc 2 et plus)"
+  ]
+ },
+ {
+  "id": "auberge-sans-fin",
+  "titre": "L'Auberge entre les mondes",
+  "duree": 0,
+  "genre": "Campagne",
+  "ton": "Bonne humeur et aventures variées",
+  "niveau": "1 et plus (commence au niveau 1)",
+  "pitch": "Vous avez gagné une auberge aux cartes. Ses portes s'ouvrent sur un monde différent chaque soir.",
+  "but": "À long terme : faire prospérer l'auberge et découvrir qui l'a construite. Chaque soirée est une aventure courte derrière une porte.",
+  "intro": "Hier soir, une partie de cartes un peu trop arrosée vous a rendus propriétaires d'une vieille auberge, « Le Carrefour ». Ce matin, vous y entrez pour la première fois : poussière, tonneaux vides, et un chat gris assis sur le comptoir qui vous dit « Enfin. Vous êtes en retard. » À la tombée de la nuit, on frappe à la porte de la cave. Vous l'ouvrez : derrière, un désert brûlant à perte de vue, et un chameau qui entre en demandant une soupe.",
+  "ouverture": "Premier soir : la porte de la cave s'ouvre sur un désert, et un chameau entre pour commander une soupe.",
+  "etapes": [
+   {
+    "titre": "Les clients",
+    "objectif": "Accueillir des clients venus d'ailleurs",
+    "notes": "Chaque client apporte une quête."
+   },
+   {
+    "titre": "Les portes",
+    "objectif": "Explorer un monde par soirée",
+    "notes": "Désert, ville engloutie, forêt de géants, cité mécanique."
+   },
+   {
+    "titre": "Le bâtisseur",
+    "objectif": "Découvrir l'architecte",
+    "notes": "Un mage oublié veut récupérer son auberge."
+   }
+  ],
+  "pnj": [
+   {
+    "nom": "Pistache",
+    "role": "Chat parlant, ancien barman",
+    "voix": "Snob",
+    "desir": "Du lait de qualité"
+   },
+   {
+    "nom": "Le Créancier",
+    "role": "Antagoniste comique",
+    "voix": "Grince comme une porte",
+    "desir": "Récupérer l'auberge"
+   }
+  ],
+  "rebondissements": [
+   "Une porte mène à un futur où l'auberge est en ruines.",
+   "Pistache est l'architecte transformé."
+  ],
+  "fins": {
+   "reussite": "L'auberge devient le carrefour des mondes.",
+   "echec": "L'auberge est perdue, les portes se ferment.",
+   "mixte": "L'auberge est sauvée mais une porte reste ouverte sur un danger."
+  },
+  "recadrage": [
+   "Un client tape sur le comptoir avec une quête urgente.",
+   "Pistache miaule et fixe une porte.",
+   "Une lettre du Créancier arrive."
+  ],
+  "adversaires": [
+   "Mimique",
+   "Gobelin",
+   "Ogre (arc 2 et plus)",
+   "Méphite de feu"
+  ]
+ }
+]
