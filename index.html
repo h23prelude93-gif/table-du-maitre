@@ -795,12 +795,12 @@ function msgEl(m){const d=document.createElement('div');
 $('sayF').onsubmit=e=>{e.preventDefault();say()};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();say()}});
 $('q').addEventListener('input',()=>{const q=$('q');q.style.height='auto';q.style.height=Math.min(q.scrollHeight,140)+'px'});
-function say(){const t=$('q').value.trim();if(!t||!cur)return;const h=heroes.find(x=>x.id===$('who').value);$('q').value='';$('q').style.height='auto';P.msg(cur,{role:'user',who:h?heroName(h):'La table',text:t})}
+function say(){const t=$('q').value.trim();if(!t||!cur)return;if(t===say.last&&Date.now()-(say.at||0)<20000){$('q').value='';return}say.last=t;say.at=Date.now();const h=heroes.find(x=>x.id===$('who').value);$('q').value='';$('q').style.height='auto';P.msg(cur,{role:'user',who:h?heroName(h):'La table',text:t})}
 
 /* ================= téléphone du joueur ================= */
 let pending=null,lastRoll=null,crit={},form={classe:'',espece:'',bg:''},talkSent=0,lastTalk='';
 /* envoi du message du joueur : on quitte le champ AVANT de le vider, sinon le clavier du téléphone y remet le texte */
-function sendTalk(h){const el=$('pTalk');if(!el)return;const t=el.value.trim();if(!t)return;askTurn='';pvHush();talkSent=Date.now();lastTalk=t;draft='';try{el.blur()}catch(_){}el.value='';P.msg(cur,{role:'user',who:heroName(h),text:t});
+function sendTalk(h){const el=$('pTalk');if(!el)return;const t=el.value.trim();if(!t)return;if(t===lastTalk&&Date.now()-talkSent<20000){el.value='';return}askTurn='';pvHush();talkSent=Date.now();lastTalk=t;draft='';try{el.blur()}catch(_){}el.value='';P.msg(cur,{role:'user',who:heroName(h),text:t});
   [0,80,300,700].forEach(ms=>setTimeout(()=>{const x=$('pTalk');if(x&&x.value.trim()===lastTalk&&Date.now()-talkSent<1500)x.value=''},ms))}
 function myHero(){const s=seatOf();if(!s)return null;return heroes.find(h=>h.seat===s.i)||null}
 function renderPhoneMissing(){$('ph').innerHTML='<div class="sheet wait"><h2>Connexion à la table…</h2><p>'+(ready0||!DB?'Partie introuvable. Vérifie le lien de ta place avec le maître du jeu, puis rescanne le code.':'Un instant.')+'</p></div>'}
@@ -1101,16 +1101,24 @@ async function mjReply(force,extra,opening){
     const rest=text.slice(segOff),re=/[.!?…»](\s|$)/g,need=said.length?110:50;let m,cut=-1;while(m=re.exec(rest))if(m.index>=need){cut=m.index+1;break}
     if(cut>0){segOff+=cut;say1(rest.slice(0,cut))}};
   try{
-    upto=msgs.reduce((x,m)=>Math.max(x,m.ts||0),0);const conv=[];msgs.slice(-30).forEach(m=>{const r=m.role==='assistant'?'assistant':'user';const t=m.role==='assistant'?m.text:m.role==='roll'?'[Jet] '+m.text:m.role==='event'?'[Table] '+m.text:(m.who||'La table')+' : '+m.text;if(conv.length&&conv[conv.length-1].role===r)conv[conv.length-1].content+='\n'+t;else conv.push({role:r,content:t})});
+    upto=msgs.reduce((x,m)=>Math.max(x,m.ts||0),0);const conv=[];/* le même message envoyé plusieurs fois de suite ne compte qu'une fois */
+    msgs.slice(-30).filter((m,i,A)=>!(m.role==='user'&&A.slice(Math.max(0,i-4),i).some(p=>p.role==='user'&&p.who===m.who&&p.text===m.text&&(m.ts||0)-(p.ts||0)<60000))).forEach(m=>{const r=m.role==='assistant'?'assistant':'user';const t=m.role==='assistant'?m.text:m.role==='roll'?'[Jet] '+m.text:m.role==='event'?'[Table] '+m.text:(m.who||'La table')+' : '+m.text;if(conv.length&&conv[conv.length-1].role===r)conv[conv.length-1].content+='\n'+t;else conv.push({role:r,content:t})});
     while(conv.length&&conv[0].role!=='user')conv.shift();if(!conv.length)conv.push({role:'user',content:'[Table] La partie commence.'});
     if(extra){if(conv[conv.length-1].role==='user')conv[conv.length-1].content+='\n'+extra;else conv.push({role:'user',content:extra})}
     if(conv[conv.length-1].role!=='user')conv.push({role:'user',content:'[Table] À toi, maître du jeu.'});
-    conv[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+conv[0].content};
+    const table0=conv[0].content;conv[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+table0};
     const tools=TOOLS.filter(t=>!opening||(t.name!=='demander_jet'&&t.name!=='lancer_des')).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:x=>{mjState(t.name==='demander_jet'?'demande un jet…':t.name==='lancer_des'?'lance les dés…':'met à jour les fiches…','think');return t.run(x||{})}}));
     if(tts)tts.stop();
     const r=await sample(conv,{tools,cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');const L=$('log'),t=L.lastElementChild&&L.lastElementChild.querySelector&&L.lastElementChild.querySelector('.t');if(t&&L.lastElementChild.className==='m-mj')t.textContent=text;else renderLog();feed(text,false)}});
-    const ans=dedupeAns((r&&r.text||'').trim())||'Le maître du jeu réfléchit encore… À vous.';live=null;feed(ans,true);P.msg(c,{role:'assistant',text:ans,re:upto});mjState('à vous de jouer','')}
-  catch(e){live=null;mjErrAt=Date.now();mjErr=ac.signal.aborted?'Le maître du jeu a mis trop de temps.':e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='rate_limited'?'Le maître du jeu reprend son souffle : relance dans un instant.':'Le maître du jeu n\'a pas pu répondre ('+String(e&&(e.code||e.message)||'erreur').slice(0,60)+').';mjState('en attente','');console.warn('MJ',e)}
+    let ans=dedupeAns((r&&r.text||'').trim());
+    /* parfois l'IA utilise ses outils puis oublie de parler : on lui redemande le récit, sans outils, avec l'état à jour */
+    if(!ans&&!ac.signal.aborted){mjState('raconte…','think');const pend=(cur.demandes||[]).map(x=>x.nom+' : '+reqTitle(x));
+      const c2=conv.slice();c2[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+table0};
+      const nudge='[Table] Tu viens d\'utiliser tes outils'+(pend.length?' (jets en attente : '+pend.join(' ; ')+')':'')+'. Écris maintenant ta réponse aux joueurs : raconte ce qui se passe, puis interpelle un héros par son nom. N\'utilise aucun outil.';
+      if(c2[c2.length-1].role==='user')c2[c2.length-1]={role:'user',content:c2[c2.length-1].content+'\n'+nudge};else c2.push({role:'user',content:nudge});
+      try{const r2=await sample(c2,{cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');renderLog()}});ans=dedupeAns((r2&&r2.text||'').trim())}catch(e2){console.warn('relance du récit',e2)}}
+    if(!ans)throw{code:'vide',message:'réponse vide'};live=null;feed(ans,true);P.msg(c,{role:'assistant',text:ans,re:upto});mjState('à vous de jouer','')}
+  catch(e){live=null;mjErrAt=Date.now();mjErr=ac.signal.aborted?'Le maître du jeu a mis trop de temps.':e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='vide'?'Le maître du jeu n\'a pas trouvé ses mots : il va réessayer.':e&&e.code==='rate_limited'?'Le maître du jeu reprend son souffle : relance dans un instant.':'Le maître du jeu n\'a pas pu répondre ('+String(e&&(e.code||e.message)||'erreur').slice(0,60)+').';mjState('en attente','');console.warn('MJ',e)}
   finally{clearTimeout(tm);busy=false;mjBusyMark(c,0);renderLog();if(!mjErr)setTimeout(onMsgs,300)}
 }
 
@@ -1180,7 +1188,7 @@ if(window.claude&&claude.use){
     d.onPartial(({text})=>{if(isPhone()){if(mjVoiceNow())return;clearTimeout(sendT);const el=$('pTalk');if(el)el.value=(draft+' '+text).trim();if(String(text).trim()){heardAny=true;micSilence()}return}if(deaf())return;clearTimeout(sendT);$('q').value=(draft+' '+text).trim()});
     d.onFinal(({text})=>{if(isPhone()){if(mjVoiceNow()||isEcho(text))return;draft=(draft+' '+text).trim();const el=$('pTalk');if(el)el.value=draft;clearTimeout(sendT);if(String(text).trim())heardAny=true;micSilence();return}if(deaf())return;heard(text)});
     d.onState(({state,reason})=>{listening=state==='listening';
-      if(isPhone()){phoneMicUI();if(!listening&&(reason==='stopped'||reason==='viewer_stopped')){const h=myHero(),el=$('pTalk');let t=((el&&el.value)||draft).trim();draft='';clearTimeout(silT);if(t&&isEcho(t)){t='';if(el)el.value=''}if(t&&h&&cur){if(el)el.value='';askTurn='';pvHush();P.msg(cur,{role:'user',who:heroName(h),text:t});renderPhone()}}return}
+      if(isPhone()){phoneMicUI();if(!listening&&(reason==='stopped'||reason==='viewer_stopped')){const h=myHero(),el=$('pTalk');let t=((el&&el.value)||draft).trim();draft='';clearTimeout(silT);if(t&&isEcho(t)){t='';if(el)el.value=''}if(t&&t===lastTalk&&Date.now()-talkSent<20000){t='';if(el)el.value=''}if(t&&h&&cur){lastTalk=t;talkSent=Date.now();if(el)el.value='';askTurn='';pvHush();P.msg(cur,{role:'user',who:heroName(h),text:t});renderPhone()}}return}
       if(reason==='viewer_stopped')micOff=true;earUI()});
     if(isPhone())renderPhone()}).catch(()=>{});
 }else{ready0=true;route()}

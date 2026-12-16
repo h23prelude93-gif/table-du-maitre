@@ -29,11 +29,11 @@ async function sample(conv,opts={}){
   const defs=opts.tools||[];
   const tools=defs.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));
   let lastText='';
-  for(let turn=0;turn<8;turn++){
+  for(let turn=0;turn<10;turn++){
     let res;
     try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,
       headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model,max_tokens:1200,stream:true,messages,...(tools.length?{tools}:{})})})}
+      body:JSON.stringify({model,max_tokens:2000,stream:true,messages,...(tools.length?{tools}:{})})})}
     catch(e){if(opts.signal&&opts.signal.aborted)throw e;throw{code:'reseau',message:String(e&&e.message||e)}}
     if(!res.ok){let t='';try{t=await res.text()}catch(e){}
       throw{code:res.status===401||res.status===403?'not_granted':res.status===429?'rate_limited':res.status===529||res.status===503?'overloaded':res.status===400&&/credit/i.test(t)?'credit':'http_'+res.status,message:t.slice(0,300)}}
