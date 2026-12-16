@@ -422,6 +422,18 @@ dialog{border-radius:8px;background:radial-gradient(140% 90% at 50% 0%,rgba(255,
 .feed .fr.mjr{background:radial-gradient(120% 140% at 0 50%,#2c1a4a,#110a1e)}.feed .fr.me{box-shadow:0 0 0 2px #e2b65a}
 .feed .fr .dv{width:38px;height:38px;flex:none}.feed .fr b{display:block;font:700 18px/1 Cinzel,serif;color:#ffe3a3}
 .feed .fe{margin:4px 0;font-size:13.5px;color:#7a5a3a}
+.pvoice{justify-content:space-between!important;text-align:left}
+.pvoice .sw{flex:none;position:relative;width:52px;height:30px;border-radius:99px;background:#3a2a1c;box-shadow:inset 0 0 0 1px #8a6a3a}
+.pvoice .sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#f6e3b8,#c99a45);transition:left .2s}
+.pvoice.on .sw{background:#6a4cc0;box-shadow:inset 0 0 0 1px #cdb4ff}.pvoice.on .sw i{left:25px;background:#fff}
+.spec{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:8px;max-width:94vw;padding:6px 14px 6px 6px;border-radius:16px;pointer-events:none;
+  background:linear-gradient(#2a1608,#140904);border:1px solid #e2b65a;box-shadow:0 0 0 3px #0d0805,0 14px 40px rgba(0,0,0,.6);animation:specin .3s ease-out}
+.spec.big{bottom:auto;top:96px}
+.spec canvas{flex:none}.spec .sx{min-width:0;opacity:0;transition:opacity .3s}.spec.done .sx{opacity:1}
+.spec .sx b{display:block;font:700 32px/1 Cinzel,serif;color:#ffe3a3;text-shadow:0 0 14px rgba(255,190,90,.5)}
+.spec .sx small{display:block;max-width:240px;font:600 12.5px/1.3 var(--ui);color:#f3e2c4}
+.spec.bye{opacity:0;transition:opacity .35s}
+@keyframes specin{from{opacity:0;transform:translate(-50%,18px)}}
 @media(prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
 <script src="config.js"></script>
@@ -442,7 +454,7 @@ const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;retu
 const mod=v=>Math.floor(((+v||10)-10)/2);
 const sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const store={get(k,d){try{const v=localStorage.getItem('tdm2_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tdm2_'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({dev:uid(),master:{},seat:{},mine:{},voice:true},store.get('cfg',{}));const saveCfg=()=>store.set('cfg',cfg);saveCfg();
+const cfg=Object.assign({dev:uid(),master:{},seat:{},mine:{},voice:true},store.get('cfg',{}));if(cfg.hearV!==2){cfg.hearMJ=false;cfg.hearV=2}const saveCfg=()=>store.set('cfg',cfg);saveCfg();
 const ART_URL=location.origin+location.pathname;
 
 /* ================= règles D&D 2024, version simple ================= */
@@ -577,6 +589,31 @@ function dieIcon(k,n,hu){hu=hu==null?352:hu;const key=k+'|'+n+'|'+hu;if(dieIco[k
   let fi=0;g.F.forEach((f,i)=>{if(f.v==n)fi=i});const q=Q4.mul(Q4.axis([1,.6,0],.42),faceQ(g,fi,-.12));
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(Z/2+6,Z/2+14,Z*.36,Z*.3,0,0,7);ctx.filter='blur(6px)';ctx.fill();ctx.filter='none';
   drawDie(ctx,g,q,Z/2,Z/2,Z*.43,hu,{face:fi,label:n});try{return dieIco[key]=cv.toDataURL()}catch(e){return ''}}
+/* les jets des AUTRES : petite animation 3D non bloquante (téléphones et tablette) */
+const specQ=[],specSeen=new Set();let specOn=false,specInit=false;
+function spectateRoll(m,big){if(specQ.length>4)specQ.shift();specQ.push({m,big});if(!specOn)specNext()}
+function specNext(){const it=specQ.shift();if(!it){specOn=false;return}specOn=true;const m=it.m,big=it.big;
+  const vals=(m.ds&&m.ds.length?m.ds.slice(0,4).map((v,i)=>({v,k:(m.dk||[])[i]||m.k||6})):[{v:m.nat!=null?m.nat:m.total,k:m.k||20}]);
+  const S=big?40:30,W=(big?140:110)+(vals.length-1)*S*2.3,H=big?120:96,hu=m.hue==null?(m.role==='event'?272:352):m.hue;
+  const box=document.createElement('div');box.className='spec'+(big?' big':'');box.setAttribute('role','status');
+  box.innerHTML='<canvas width="'+Math.round(W*2)+'" height="'+H*2+'" style="width:'+W+'px;height:'+H+'px"></canvas><div class="sx"><b></b><small></small></div>';
+  box.querySelector('b').textContent=m.total;box.querySelector('small').textContent=m.text||'';document.body.appendChild(box);
+  const ctx=box.querySelector('canvas').getContext('2d');ctx.scale(2,2);
+  const D=vals.map((x,i)=>{const g=geoOf(x.k);let fi=g.F.findIndex(f=>f.v==x.v);const lab=fi<0?x.v:null;if(fi<0)fi=0;
+    return{g,fi,lab,x:W/2+(i-(vals.length-1)/2)*S*2.3,q:Q4.norm([Math.random()-.5,Math.random()-.5,Math.random()-.5,Math.random()-.5]),w:[(Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.4],qt:null,q0:null}});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,T0=performance.now(),DUR=reduce?1:1400;
+  function fr(now){const t=Math.min(1,(now-T0)/DUR);ctx.clearRect(0,0,W,H);
+    D.forEach(o=>{if(t<.62){const sp=1-t/.62;o.q=Q4.norm(Q4.mul(Q4.axis(o.w,V3.len(o.w)*(.25+sp)),o.q))}
+      else{if(!o.qt){o.qt=faceQ(o.g,o.fi,(Math.random()-.5)*.35);o.q0=o.q}o.q=Q4.slerp(o.q0,o.qt,Math.min(1,1-Math.pow(1-(t-.62)/.38,3)))}
+      const hop=t<.62?Math.abs(Math.sin(t*15))*(1-t/.62)*H*.22:0,cy=H*.5;
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(o.x,cy+S*.95,S*.9,S*.3,0,0,7);ctx.fill();
+      drawDie(ctx,o.g,o.q,o.x,cy-hop,S,hu,t>=1?{face:o.fi,label:o.lab,glow:true}:{hide:true})});
+    if(t<1)requestAnimationFrame(fr);else{box.classList.add('done');setTimeout(()=>{box.classList.add('bye');setTimeout(()=>{box.remove();specNext()},350)},big?2600:2000)}}
+  requestAnimationFrame(fr)}
+/* repère les nouveaux jets arrivés depuis l'ouverture de la page (pas ceux d'avant) */
+function specScan(big,mine){if(!specInit){msgs.forEach(m=>specSeen.add(m.id));specInit=true;return}
+  msgs.forEach(m=>{if(specSeen.has(m.id))return;specSeen.add(m.id);if(Date.now()-(m.ts||0)>30000)return;
+    if((m.role==='roll'&&m.total!=null&&(!mine||m.hid!==mine))||(m.role==='event'&&m.total!=null))spectateRoll(m,big)})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in dieIco)delete dieIco[k];try{if(isPhone())renderPhone();else if(cur&&cur.phase==='jeu')renderLog()}catch(e){}});
 
 /* ================= stockage partagé (base de l'app) ou cet appareil ================= */
@@ -705,7 +742,7 @@ $('bMore').onclick=()=>{if(!cur)return;cur.nbj=(cur.nbj||1)+1;P.camp(cur);render
 /* lancement : au bouton, ou tout seul quand chaque place a un héros prêt */
 let launching=false,autoT=null,autoAt=0,mjAutoTried='';
 async function launchGame(){if(!cur||cur.phase==='jeu'||launching)return;launching=true;clearTimeout(autoT);autoT=null;
-  try{cfg.master[cur.id]=true;saveCfg();if(!leaseOK())return;leaseBeat(true);micOff=false;startMic();
+  try{cfg.master[cur.id]=true;saveCfg();if(!leaseOK())return;leaseBeat(true);startMic();
     if(!mjOk){await activateMJ();if(!mjOk)return}
     if(cur.phase==='jeu')return;cur.phase='jeu';cur.debut=cur.duree?Date.now():0;P.camp(cur);
     P.msg(cur,{role:'event',text:'La partie commence ! Héros : '+(heroes.map(h=>heroName(h)+', '+heroLine(h)).join(' ; ')||'aucun')+'.'});
@@ -801,7 +838,7 @@ $('ph').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
     else if(a==='satk'){const sp=h.sorts[+v];r=d20(h,'Attaque de sort, '+sp.n,d.spell?d.spell.att:0);crit[h.id]=r.nat===20;Object.assign(r,{kind:'atk',w:'s'+v,wn:sp.n})}
     else if(a==='dmg'){const lk=atkLock(h);if(lk&&lk.w!==v){const n=$('ph').querySelector('.hint.dmg');if(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}return}const x=v.startsWith('s')?null:atkOf(d,v);const sp=v.startsWith('s')?h.sorts[+v.slice(1)]:null;const f=x?x.dmg:sp.d;const cr=lk?lk.crit:!!crit[h.id];crit[h.id]=false;const o=rollF(f,cr);r={total:o.t,k:+(String(f).match(/d(\d+)/)||[0,6])[1],text:heroName(h)+' · Dégâts, '+(x?x.n:sp.n)+' : '+f+(cr?' (critique ×2)':'')+' = '+o.t+' (dés '+o.ds.join(', ')+')',ds:o.ds,dk:o.dk,kind:'dmg',w:v}}
     else r=reqRoll(h,rq);
-    done.add(rq.id);const rid=rq.id;r.hue=hue(CL[h.classe].n);throwDice(r,()=>{lastRoll={total:r.total,k:r.k,text:r.text,hue:r.hue,ts:Date.now()};P.msg(cur,{role:'roll',total:r.total,k:r.k,hue:r.hue,text:r.text,hid:h.id,kind:r.kind,w:r.w,wn:r.wn,nat:r.nat,act:{t:'rolled',rid}});renderPhone()});renderPhone();return}
+    done.add(rq.id);const rid=rq.id;r.hue=hue(CL[h.classe].n);throwDice(r,()=>{lastRoll={total:r.total,k:r.k,text:r.text,hue:r.hue,ts:Date.now()};P.msg(cur,{role:'roll',total:r.total,k:r.k,hue:r.hue,ds:r.ds,dk:r.dk,text:r.text,hid:h.id,kind:r.kind,w:r.w,wn:r.wn,nat:r.nat,act:{t:'rolled',rid}});renderPhone()});renderPhone();return}
 });
 $('ph').addEventListener('keydown',e=>{if(e.target.id==='pTalk'&&e.key==='Enter'&&!e.repeat){e.preventDefault();const b=$('ph').querySelector('[data-a=talk]');if(b)b.click()}});
 const done=new Set(),rolledFor=id=>msgs.some(m=>m.act&&m.act.t==='rolled'&&m.act.rid===id);
@@ -827,7 +864,7 @@ function atkLock(h){let mj=0;for(let i=msgs.length-1;i>=0;i--){const m=msgs[i];i
 function sheetHTML(h){const d=der(h),c=CL[h.classe],pc=Math.max(0,Math.min(100,Math.round(100*h.pv/d.hpmax)));
   const asks=(cur.demandes||[]).filter(r=>r.hid===h.id&&!done.has(r.id)&&!rolledFor(r.id));const RA=asks.some(r=>r.type==='attaque'),RD=asks.some(r=>r.type==='degats');const lk=RD?atkLock(h):null;const dmgB=(w,lab)=>'<button type="button" class="pbtn'+(lk?(lk.w===w?' pick':' off'):'')+'" data-a="dmg" data-v="'+w+'"'+(lk&&lk.w!==w?' disabled aria-disabled="true"':'')+'>'+lab+(lk&&lk.w===w&&lk.crit||!lk&&crit[h.id]?' ×2':'')+'</button>';
   const lastA=[...msgs].reverse().find(m=>m.role==='assistant');if(askTurn&&(!lastA||lastA.id!==askTurn))askTurn='';
-  let o=(cur.phase==='jeu'&&askTurn&&!dict?'<button type="button" class="yourturn" data-a="focustalk">✍ Le maître du jeu te parle : touche ici et écris ta réponse</button>':'')+(cur.phase==='jeu'&&askTurn&&dict?'<button type="button" class="yourturn'+(listening?' on':'')+'" data-a="pmic">'+(listening?'🎙 Je t\'écoute… ton message part 5 secondes après ton dernier mot (touche pour l\'envoyer tout de suite)':'🎙 Le maître du jeu te parle : touche ici et réponds à voix haute')+'</button>':'')+'<div class="hh" style="--h:'+hue(c.n)+'"><div><h2>'+esc(h.nom)+'</h2><p>'+esc(heroLine(h)+(h.joueur?' · '+h.joueur:''))+'</p></div><span class="em">'+emb(h.classe)+'</span></div>';
+  let o=(cur.phase==='jeu'&&askTurn&&!dict?'<button type="button" class="yourturn" data-a="focustalk">✍ Le maître du jeu te parle : touche ici et écris ta réponse</button>':'')+(cur.phase==='jeu'&&askTurn&&dict?'<button type="button" class="yourturn'+(listening?' on':'')+'" data-a="pmic">'+(listening?'🎙 Je t\'écoute… ton message part 5 secondes après ton dernier mot (touche pour l\'envoyer tout de suite)':'🎙 Le maître du jeu te parle : touche ici pour répondre au micro')+'</button>':'')+'<div class="hh" style="--h:'+hue(c.n)+'"><div><h2>'+esc(h.nom)+'</h2><p>'+esc(heroLine(h)+(h.joueur?' · '+h.joueur:''))+'</p></div><span class="em">'+emb(h.classe)+'</span></div>';
   o+='<div class="stats"><div class="st hp"><small>Points de vie</small><b>'+h.pv+'<span>/'+d.hpmax+'</span></b><div class="bar '+(pc<=25?'low':pc<=55?'mid':'')+'"><span><i style="width:'+pc+'%"></i></span></div></div><div class="st"><small>CA</small><b>'+d.ca+'</b></div><div class="st"><small>Initiative</small><b>'+sg(d.init)+'</b></div><div class="st"><small>Vitesse</small><b>'+String(d.speed).replace('.',',')+' m</b></div></div>';
   if((h.etats||[]).length)o+='<div class="pchips">'+h.etats.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>';
   if(cur.phase!=='jeu')o+=h.pret?'<div class="ready ok">✓ Tu es prêt. La partie commence dès que la tablette la lance.</div>':'<button type="button" class="ready" data-a="ready">Je suis prêt</button>';
@@ -848,7 +885,7 @@ function sheetHTML(h){const d=der(h),c=CL[h.classe],pc=Math.max(0,Math.min(100,M
   /* le fil de la table : ce que disent les autres joueurs et le résultat de tous les dés */
   if(cur.phase==='jeu'){const F=msgs.filter(m=>m.role==='user'||m.role==='roll'||(m.role==='event'&&m.total!=null)).slice(-30);
     o+='<div class="box feed"><h3>Ce qui se passe à la table</h3><div class="feedl">'+(F.length?F.map(m=>m.role==='user'?'<div class="fm'+(m.who===heroName(h)?' me':'')+'"><b>'+esc(m.who||'La table')+'</b>'+esc(m.text)+'</div>':'<div class="fr'+(m.hid===h.id?' me':'')+(m.role==='event'?' mjr':'')+'">'+dieSVG(m.k||20,m.total,m.role==='event'?272:m.hue)+'<span><b>'+esc(m.total)+'</b>'+esc(m.text)+'</span></div>').join(''):'<p class="fe">Les messages et les jets de tous les joueurs s\'afficheront ici.</p>')+'</div></div>'}
-  if(cur.phase==='jeu'&&pvAvail())o+='<button type="button" class="pvoice'+(cfg.hearMJ==null?' new':'')+'" data-a="pvoice" aria-pressed="'+!!cfg.hearMJ+'">'+(cfg.hearMJ?(pvErr==='not_granted'?'🔇 Voix bloquée par le téléphone : touche pour réessayer':'🔊 Voix du maître du jeu activée sur ce téléphone'):'🔈 Entendre le maître du jeu sur ce téléphone')+'</button>'+(cfg.hearMJ&&pvPending?'<button type="button" class="pvplay" data-a="pvplay">🔊 Nouvelle réponse : touche pour l\'écouter</button>':'');
+  if(cur.phase==='jeu'&&pvAvail())o+='<button type="button" class="pvoice'+(cfg.hearMJ?' on':'')+'" data-a="pvoice" role="switch" aria-checked="'+!!cfg.hearMJ+'"><span>'+(cfg.hearMJ?(pvErr==='not_granted'?'🔇 Voix bloquée par le téléphone : touche pour réessayer':'🔊 Voix du maître du jeu : activée'):'🔈 Voix du maître du jeu : désactivée')+'</span><span class="sw" aria-hidden="true"><i></i></span></button>'+(cfg.hearMJ&&pvPending?'<button type="button" class="pvplay" data-a="pvplay">🔊 Nouvelle réponse : touche pour l\'écouter</button>':'');
   if(cur.phase==='jeu')o+='<div class="talk"><input class="inp" id="pTalk" placeholder="Parler au maître du jeu…" aria-label="Message au maître du jeu">'+(dict?'<button type="button" class="pmic" data-a="pmic" aria-label="Parler au micro : ton message part au maître du jeu quand tu arrêtes" title="Parle : ton message part tout seul quand tu arrêtes" style="flex:none;width:48px;height:48px;border-radius:50%;border:1px solid #b08a50;display:grid;place-items:center;cursor:pointer;'+(listening?'background:#a8262b;color:#fff':'background:#efe2c2;color:#2a1b10')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':'')+'<button type="button" class="pbtn p" data-a="talk">Envoyer</button></div>';
   o+='<details class="box"><summary>Attaques et sorts</summary>'+d.attacks.map(x=>'<div class="atk"><div><b>'+esc(x.n)+'</b><small>'+sg(x.bon)+' pour toucher · '+esc(x.dmg)+' '+esc(x.type)+'</small></div></div>').join('')+
     (d.spell?(h.sorts||[]).filter(s=>s.d).map(s=>'<div class="atk"><div><b>'+esc(s.n)+'</b><small>'+(s.niv?'sort de niveau '+s.niv:'sort mineur')+' · '+esc(s.d)+'</small></div></div>').join(''):'')+'<p style="margin:8px 0 0;font-size:13px;color:#7a5a3a">Tes attaques et tes dégâts se lancent dans le cadre des dés, seulement quand le maître du jeu te les demande.</p></details>';
@@ -950,7 +987,7 @@ async function activateMJ0(){if(!sample){mjBox();return}const st=$('mjSt');st.te
     const r=await Promise.race([sample('Réponds uniquement par le mot : prêt',{cache:false}),new Promise((_,ko)=>setTimeout(()=>ko({code:'timeout'}),45000))]);
     mjOk=!!(r&&typeof r.text==='string');mjBox()}
   catch(e){mjOk=false;st.textContent=e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='timeout'?'Pas de réponse de l\'IA : vérifie ta connexion et ta clé, puis réessaie.':'Erreur ('+(e&&(e.code||e.message)||'inconnue')+') : réessaie.';st.className='st bad'}}
-$('bMJ').onclick=()=>{micOff=false;startMic();activateMJ()};
+$('bMJ').onclick=()=>{startMic();activateMJ()};
 $('vox').value=cfg.vox||'buttery';$('vox').onchange=()=>{cfg.vox=$('vox').value;saveCfg();if(tts&&cfg.voice)tts.speak('Voici ma voix pour cette partie.',VO()).catch(()=>{})};
 $('bVoice').onclick=()=>{cfg.voice=!cfg.voice;saveCfg();if(!cfg.voice&&tts)tts.stop();$('vWaves').style.opacity=cfg.voice?1:.15;$('bVoice').setAttribute('aria-label','Voix du maître du jeu '+(cfg.voice?'activée':'coupée'));if(cur&&cur.phase!=='jeu')mjBox()};
 
@@ -981,11 +1018,16 @@ function pvHush(){pvGen++;pvPending='';pvStop()}
 /* le MJ s'adresse à ce héros (son nom dans la fin du texte, avec une question, ou c'est son tour) */
 function asksMe(m,h){if(!h||!m||!m.text)return false;const end=nz(String(m.text).slice(-260)),n=nz(h.nom).split(' ')[0];const mine=n&&(' '+end+' ').includes(' '+n+' ');
   const turn=cur&&cur.tour&&nz(cur.tour.o[cur.tour.i])===nz(h.nom);return mine&&(/\?/.test(String(m.text).slice(-260))||turn)}
+/* le MJ parle (sur ce téléphone ou sur la tablette) : le micro du joueur ne doit pas l'écouter */
+function mjSpeakMark(on){if(!cur)return;cur.mjSpeak=on?Date.now():0;try{if(DB&&db.doc('camps/'+cur.id).update)db.doc('camps/'+cur.id).update({mjSpeak:cur.mjSpeak}).catch(()=>{})}catch(e){}}
+const mjVoiceNow=()=>speaking||!!(SS&&SS.speaking)||!!(cur&&cur.mjSpeak&&Date.now()-cur.mjSpeak<90000);
+/* écho : un texte entendu qui reprend surtout les mots de la dernière réponse du MJ n'est pas une parole du joueur */
+function isEcho(t){const lm=[...msgs].reverse().find(m=>m.role==='assistant');if(!lm)return false;const W=nz(t).split(' ').filter(w=>w.length>3);if(W.length<3)return false;const L=' '+nz(lm.text)+' ';return W.filter(w=>L.includes(' '+w+' ')).length/W.length>=.6}
 function yourTurn(m){const h=myHero();if(!asksMe(m,h)||Date.now()-(m.ts||0)>120000)return;askTurn=m.id;try{navigator.vibrate&&navigator.vibrate([60,80,60])}catch(_){}
-  if(dict&&!listening&&autoMicTried!==m.id){autoMicTried=m.id;const go=()=>{if(askTurn===m.id&&!listening)phoneMic(true)};if(cfg.hearMJ&&pvAvail())setTimeout(function w(){if(speaking||pvPending||(SS&&SS.speaking))return setTimeout(w,400);go()},600);else go()}}
+  /* pas de micro automatique : le joueur touche le micro quand il veut parler */}
 function phoneVoice(){if(!pvInit){pvSeen();return}msgs.forEach(m=>{if(m.role!=='assistant'||pvHeard.has(m.id))return;pvHeard.add(m.id);yourTurn(m);if(cfg.hearMJ&&pvAvail()&&Date.now()-(m.ts||0)<180000){const t=clean(m.text);if(t)pvSay(t)}})}
-function onMsgs(){if(isPhone()){phoneVoice();return renderPhone()}processActs();if(cur&&cur.phase==='jeu')renderPlay();else render();
-  if(!isMaster()||!cur||cur.phase!=='jeu'||busy)return;const m=needsReply();if(!m)return;
+function onMsgs(){if(isPhone()){const me=myHero();specScan(false,me&&me.id);phoneVoice();return renderPhone()}processActs();if(cur&&cur.phase==='jeu')specScan(true,null);if(cur&&cur.phase==='jeu')renderPlay();else render();
+  if(!isMaster()||!cur||cur.phase!=='jeu'||busy)return;if(mjErr&&Date.now()-mjErrAt<15000)return;const m=needsReply();if(!m)return;
   if(m.role==='roll'&&othersPending()&&Date.now()-m.ts<20000){clearTimeout(hT);hT=setTimeout(onMsgs,2500);return}
   clearTimeout(hT);hT=setTimeout(()=>mjReply(false),m.role==='roll'?600:200)}
 
@@ -1062,22 +1104,23 @@ async function mjReply(force,extra,opening){
     if(tts)tts.stop();
     const r=await sample(conv,{tools,cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');const L=$('log'),t=L.lastElementChild&&L.lastElementChild.querySelector&&L.lastElementChild.querySelector('.t');if(t&&L.lastElementChild.className==='m-mj')t.textContent=text;else renderLog();feed(text,false)}});
     const ans=dedupeAns((r&&r.text||'').trim())||'Le maître du jeu réfléchit encore… À vous.';live=null;feed(ans,true);P.msg(c,{role:'assistant',text:ans,re:upto});mjState('à vous de jouer','')}
-  catch(e){live=null;mjErr=ac.signal.aborted?'Le maître du jeu a mis trop de temps.':e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='rate_limited'?'Le maître du jeu reprend son souffle : relance dans un instant.':'Le maître du jeu n\'a pas pu répondre ('+String(e&&(e.code||e.message)||'erreur').slice(0,60)+').';mjState('en attente','');console.warn('MJ',e)}
+  catch(e){live=null;mjErrAt=Date.now();mjErr=ac.signal.aborted?'Le maître du jeu a mis trop de temps.':e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='rate_limited'?'Le maître du jeu reprend son souffle : relance dans un instant.':'Le maître du jeu n\'a pas pu répondre ('+String(e&&(e.code||e.message)||'erreur').slice(0,60)+').';mjState('en attente','');console.warn('MJ',e)}
   finally{clearTimeout(tm);busy=false;mjBusyMark(c,0);renderLog();if(!mjErr)setTimeout(onMsgs,300)}
 }
 
 /* ================= micro de la tablette : toujours à l'écoute ================= */
-let reopen=false,listening=false,draft='',speaking=false,quietUntil=0,sendT=null,micOff=false;
+/* micro de la tablette : COUPÉ par défaut ; le MJ l'allume lui-même (bouton micro ou bandeau), et ce choix est gardé */
+let reopen=false,listening=false,draft='',speaking=false,quietUntil=0,sendT=null,micOff=!cfg.mjMic;
 const deaf=()=>busy||speaking||Date.now()<quietUntil;
 const mjTalking=()=>speaking||busy||!!(tts&&tts.active&&tts.active());
 function startMic(){if(!dict||listening||micOff||isPhone()||mjTalking())return;try{dict.start().catch(e=>{if(e&&e.code==='not_granted'){dict=null;$('mic').hidden=true}earUI()})}catch(e){}}
 function earUI(){const e=$('ear');if(!e)return;e.hidden=!dict||!cur||cur.phase!=='jeu';
   e.className='ear'+(listening?(deaf()?' mute':' on'):'');
-  e.textContent=!listening?(speaking?'🔊 Le maître du jeu parle…':'🎙 Touchez l\'écran pour parler'):deaf()?'🎙 Le maître du jeu parle…':'🎙 Je vous écoute';$('mic').classList.toggle('on',listening)}
+  e.className+=micOff?' mute':'';e.textContent=micOff?'🎙 Micro de la table coupé · toucher pour l\'activer':!listening?(speaking?'🔊 Le maître du jeu parle…':'🎙 Touchez l\'écran pour parler'):deaf()?'🎙 Le maître du jeu parle…':'🎙 Je vous écoute';$('mic').classList.toggle('on',listening);$('mic').setAttribute('aria-label',micOff?'Activer le micro de la table':'Couper le micro de la table')}
 setInterval(earUI,700);
-function heard(t){t=String(t||'').trim();if(!t||!cur||cur.phase!=='jeu')return;draft=(draft+' '+t).trim();$('q').value=draft;clearTimeout(sendT);sendT=setTimeout(()=>{if($('q').value.trim()){say();draft=''}},750)}
-$('mic').onclick=()=>{if(!dict)return;if(listening){micOff=true;dict.stop().catch(()=>{});return}micOff=false;startMic()};
-$('ear').onclick=()=>{micOff=false;startMic()};
+function heard(t){t=String(t||'').trim();if(!t||!cur||cur.phase!=='jeu'||isEcho(t))return;draft=(draft+' '+t).trim();$('q').value=draft;clearTimeout(sendT);sendT=setTimeout(()=>{if($('q').value.trim()){say();draft=''}},750)}
+$('mic').onclick=()=>{if(!dict)return;if(!micOff){micOff=true;cfg.mjMic=false;saveCfg();if(listening)dict.stop().catch(()=>{});earUI();return}micOff=false;cfg.mjMic=true;saveCfg();startMic();earUI()};
+$('ear').onclick=()=>{if(!micOff&&listening){micOff=true;cfg.mjMic=false;saveCfg();dict.stop().catch(()=>{});earUI();return}micOff=false;cfg.mjMic=true;saveCfg();startMic();earUI()};
 /* micro du téléphone du joueur : il parle, son message part au maître du jeu quand il arrête */
 /* micro du joueur : il coupe tout seul 5 s après le dernier mot, et le message part au MJ */
 const SILENCE=5000;let silT=null,heardAny=false,askTurn='',autoMicTried='';
@@ -1085,13 +1128,13 @@ function micSilence(){clearTimeout(silT);silT=setTimeout(()=>{if(listening&&dict
 function phoneMic(auto){if(!dict)return;if(listening){clearTimeout(silT);dict.stop().catch(()=>{});return}if(!auto)pvHush();draft=(($('pTalk')||{}).value||'').trim();heardAny=false;
   let p;try{p=dict.start()}catch(e){p=Promise.reject(e)}micSilence();Promise.resolve(p).catch(e=>{clearTimeout(silT);if(e&&e.code==='not_granted'){dict=null}if(isPhone())renderPhone()})}
 function phoneMicUI(){const b=document.querySelector('.pmic');if(b){b.style.background=listening?'#a8262b':'#efe2c2';b.style.color=listening?'#fff':'#2a1b10'}
-  const y=document.querySelector('.yourturn');if(y){y.classList.toggle('on',listening);y.textContent=listening?'🎙 Je t\'écoute… ton message part 5 secondes après ton dernier mot (touche pour l\'envoyer tout de suite)':'🎙 Le maître du jeu te parle : touche ici et réponds à voix haute'}}
+  const y=document.querySelector('.yourturn');if(y){y.classList.toggle('on',listening);y.textContent=listening&&mjVoiceNow()?'🔇 Le maître du jeu parle encore… parle quand il a fini':listening?'🎙 Je t\'écoute… ton message part 5 secondes après ton dernier mot (touche pour l\'envoyer tout de suite)':'🎙 Le maître du jeu te parle : touche ici pour répondre au micro'}}
 /* le micro ne peut s'allumer que sur un geste : chaque toucher sur la tablette le rallume s'il s'est coupé */
 document.addEventListener('keydown',e=>{if(e.key===' '&&e.target===document.body&&cur&&cur.phase==='jeu'&&isMaster()){e.preventDefault();startMic()}},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#mic'))return;if(cur&&cur.phase==='jeu'&&isMaster())startMic()},true);
 
 /* le maître du jeu reste actif : écran allumé, rattrapage au retour, chien de garde */
-let wake=null,busyT=0,errT=0;
+let wake=null,busyT=0,errT=0,mjErrAt=0;
 async function keepAwake(){try{if(isPhone()||!cur||!isMaster()||cur.phase!=='jeu'||document.hidden||wake||!navigator.wakeLock)return;wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}catch(e){wake=null}}
 function mjTick(){if(isPhone()||!cur||!isMaster()||cur.phase!=='jeu')return;
   try{processActs()}catch(e){console.warn(e)}
@@ -1122,12 +1165,12 @@ if(window.claude&&claude.use){
   setTimeout(()=>{if(!roleKnown&&Object.keys(cfg.master||{}).length){canMJ=true;roleKnown=true;render()}},10000);
   claude.use('user').then(u=>{if(!u){canMJ=false;roleKnown=true;render();return}Promise.resolve(u.isOwner()).then(v=>{canMJ=!!v;roleKnown=true;render()}).catch(()=>{canMJ=false;roleKnown=true;render()})}).catch(()=>{canMJ=false;roleKnown=true;render()});
   claude.use('sample').then(s=>{sample=s;render()}).catch(()=>{});
-  claude.use('tts').then(t=>{tts=t;if(isPhone())renderPhone();if(t&&t.onState)t.onState(({state})=>{const was=speaking;speaking=!!state&&state!=='idle';if(was&&!speaking){quietUntil=Date.now()+700;if(reopen&&!busy){reopen=false;setTimeout(startMic,800)}}earUI()})}).catch(()=>{});
+  claude.use('tts').then(t=>{tts=t;if(isPhone())renderPhone();if(t&&t.onState)t.onState(({state})=>{const was=speaking;speaking=!!state&&state!=='idle';if(!isPhone()&&cur&&isMaster()&&was!==speaking)mjSpeakMark(speaking);if(was&&!speaking){quietUntil=Date.now()+700;if(reopen&&!busy){reopen=false;setTimeout(startMic,800)}}earUI()})}).catch(()=>{});
   claude.use('dictation').then(d=>{dict=d;if(!d)return;$('mic').hidden=false;
-    d.onPartial(({text})=>{if(isPhone()){clearTimeout(sendT);const el=$('pTalk');if(el)el.value=(draft+' '+text).trim();if(String(text).trim()){heardAny=true;micSilence()}return}if(deaf())return;clearTimeout(sendT);$('q').value=(draft+' '+text).trim()});
-    d.onFinal(({text})=>{if(isPhone()){draft=(draft+' '+text).trim();const el=$('pTalk');if(el)el.value=draft;clearTimeout(sendT);if(String(text).trim())heardAny=true;micSilence();return}if(deaf())return;heard(text)});
+    d.onPartial(({text})=>{if(isPhone()){if(mjVoiceNow())return;clearTimeout(sendT);const el=$('pTalk');if(el)el.value=(draft+' '+text).trim();if(String(text).trim()){heardAny=true;micSilence()}return}if(deaf())return;clearTimeout(sendT);$('q').value=(draft+' '+text).trim()});
+    d.onFinal(({text})=>{if(isPhone()){if(mjVoiceNow()||isEcho(text))return;draft=(draft+' '+text).trim();const el=$('pTalk');if(el)el.value=draft;clearTimeout(sendT);if(String(text).trim())heardAny=true;micSilence();return}if(deaf())return;heard(text)});
     d.onState(({state,reason})=>{listening=state==='listening';
-      if(isPhone()){phoneMicUI();if(!listening&&(reason==='stopped'||reason==='viewer_stopped')){const h=myHero(),el=$('pTalk'),t=((el&&el.value)||draft).trim();draft='';clearTimeout(silT);if(t&&h&&cur){if(el)el.value='';askTurn='';pvHush();P.msg(cur,{role:'user',who:heroName(h),text:t});renderPhone()}}return}
+      if(isPhone()){phoneMicUI();if(!listening&&(reason==='stopped'||reason==='viewer_stopped')){const h=myHero(),el=$('pTalk');let t=((el&&el.value)||draft).trim();draft='';clearTimeout(silT);if(t&&isEcho(t)){t='';if(el)el.value=''}if(t&&h&&cur){if(el)el.value='';askTurn='';pvHush();P.msg(cur,{role:'user',who:heroName(h),text:t});renderPhone()}}return}
       if(reason==='viewer_stopped')micOff=true;earUI()});
     if(isPhone())renderPhone()}).catch(()=>{});
 }else{ready0=true;route()}
