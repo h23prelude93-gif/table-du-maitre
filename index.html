@@ -667,15 +667,17 @@ function tvSplash(){const s=$('tvStage');if(!s)return;const sc=scenOf(cur),d=doc
   d.querySelector('b').textContent=sc?sc.titre:(cur.nom||'L\'aventure');d.querySelector('span').textContent=heroes.map(h=>h.nom).join(' · ');s.appendChild(d);setTimeout(()=>d.classList.add('bye'),4200);setTimeout(()=>d.remove(),5200)}
 
 addEventListener('resize',()=>{try{tvSync()}catch(e){}});
-function tvText(){const el=$('tvText');if(!el||!cur)return;const lm=[...msgs].reverse().find(m=>m.role==='assistant');
-  const txt=live!=null?(clean(live)||'…'):(lm?clean(lm.text):'Le maître du jeu prépare l\'aventure…');const id=live!=null?'live':(lm?lm.id:'');
+function tvText(){const el=$('tvText');if(!el||!cur)return;
+  if(tv.hold&&!(speaking||(tts&&tts.active&&tts.active())))tv.hold='';
+  const held=tv.hold&&msgs.find(m=>m.id===tv.hold),lm=held||[...msgs].reverse().find(m=>m.role==='assistant');
+  const txt=live!=null&&!held?(clean(live)||'…'):(lm?clean(lm.text):'Le maître du jeu prépare l\'aventure…');const id=live!=null&&!held?'live':(lm?lm.id:'');
   const box=$('tvSay');if(id!==tv.lastId&&!(tv.lastId==='live'&&lm&&id===lm.id)){box.classList.remove('in');void box.offsetWidth;box.classList.add('in')}tv.lastId=id;
   if(el.textContent!==txt){el.textContent=txt;box.scrollTop=box.scrollHeight}
   const sc=scenOf(cur);$('tvTitle').textContent=sc?sc.titre:(cur.nom||'');$('tvGoal').textContent=sc&&sc.but?'But : '+sc.but:'';
   const st=document.body.dataset.s||'';$('tvSt').textContent=st==='think'?'Le maître du jeu réfléchit…':(st==='talk'||speaking)?'Le maître du jeu raconte':'';$('tvSt').className='tvst'+(st==='think'?' on think':(st==='talk'||speaking)?' on':'')}
 function drawWire(ctx,g,q,x,y,size,col,a){const P=g.V.map(v=>{const w=Q4.rot(q,v);return[x+w[0]*size,y+w[1]*size]});ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
   g.F.forEach(f=>{const n=Q4.rot(q,f.n),front=n[2]>0;ctx.strokeStyle='rgba('+col+','+(a*(front?1:.28))+')';ctx.lineWidth=front?2.2:1;ctx.beginPath();f.f.forEach((j,m)=>m?ctx.lineTo(P[j][0],P[j][1]):ctx.moveTo(P[j][0],P[j][1]));ctx.closePath();ctx.stroke()});ctx.restore()}
-function tvLoop(now){const cv=tv.cv,ctx=tv.ctx;if(!cv||!tv.on)return;if(now&&now-(tv.lf||0)<32){tv.raf=requestAnimationFrame(tvLoop);return}tv.lf=now||0;try{const dpr=1,W=cv.clientWidth,H=cv.clientHeight;
+function tvLoop(now){const cv=tv.cv,ctx=tv.ctx;if(!cv||!tv.on)return;if(now&&now-(tv.lf||0)<32){tv.raf=requestAnimationFrame(tvLoop);return}tv.lf=now||0;if(tv.hold&&now-(tv.ht||0)>400){tv.ht=now;try{tvText()}catch(e){}}try{const dpr=1,W=cv.clientWidth,H=cv.clientHeight;
   if(W&&H){if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const t=(performance.now()-tv.t0)/1000,st=document.body.dataset.s||'',talk=st==='talk'||speaking,think=st==='think';
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
@@ -732,6 +734,30 @@ function prepOrb(){const cv=$('prepOrb');if(!cv||cv.offsetParent===null){po.raf=
   const P=GEO[20].V.map(v=>{const w=Q4.rot(po.q,v);return[cx+w[0]*R,cy+w[1]*R]});ctx.lineJoin='round';
   GEO[20].F.forEach(f=>{const n=Q4.rot(po.q,f.n),fr=n[2]>0;ctx.strokeStyle=fr?'rgba(120,70,20,'+(.6+.4*amp)+')':'rgba(120,70,20,.18)';ctx.lineWidth=fr?2:1;ctx.beginPath();f.f.forEach((j,m)=>m?ctx.lineTo(P[j][0],P[j][1]):ctx.moveTo(P[j][0],P[j][1]));ctx.closePath();ctx.stroke()});
   g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.6);g.addColorStop(0,'rgba(255,250,230,'+(.9*amp)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*.6,0,7);ctx.fill()}
+
+/* ===== arme imposée par le maître du jeu : seule cette arme peut servir ===== */
+const GENERIC_W=/^(arme|armes|attaque|corps a corps|melee|a distance|distance|au choix|libre|n importe|quelconque|ton arme|son arme|principale)$/;
+function forcedWeapon(h,d,r,impB){const det=nz(r.detail);if(!det||GENERIC_W.test(det)||IMPRO.test(r.detail||''))return null;
+  const toks=det.split(' ').filter(w=>w.length>=3&&!/^(avec|son|ton|une|des|les|la|le|de|du)$/.test(w));if(!toks.length)return null;
+  const hit=n=>{const x=nz(n);return toks.every(w=>x.includes(w))||toks.some(w=>w.length>=4&&x.split(' ').includes(w))};
+  const A=d.attacks.map((x,i)=>({x,i})).filter(o=>hit(o.x.n)),S=d.spell?(h.sorts||[]).map((s,i)=>({s,i})).filter(o=>o.s.d&&hit(o.s.n)):[];
+  const html=A.map(o=>'<button type="button" class="ask atkq" data-a="atk" data-v="'+o.i+'"><b>⚔ '+esc(o.x.n)+'</b><span>1d20 '+sg(o.x.bon)+' pour toucher</span><small>dégâts '+esc(o.x.dmg)+' '+esc(o.x.type)+'</small></button>').join('')+
+    S.map(o=>'<button type="button" class="ask atkq" data-a="satk" data-v="'+o.i+'"><b>✨ '+esc(o.s.n)+'</b><span>1d20 '+sg(d.spell.att)+' attaque de sort</span><small>dégâts '+esc(o.s.d)+'</small></button>').join('');
+  return{lbl:r.detail,html:html||'<p class="lock">Tu n\'as pas « '+esc(r.detail)+' » sur toi : tu frappes avec ce qui te tombe sous la main.</p>'+impB}}
+
+/* ===== jets contre la mort et fin de partie quand tous les héros sont morts ===== */
+const isDead=h=>!!h&&((h.etats||[]).some(x=>nz(x)==='mort')||(h.mort&&h.mort.e>=3));
+function killHero(h,why){h.etats=[...new Set([...(h.etats||[]).filter(x=>x!=='Inconscient'&&x!=='Stable'),'Mort'])];h.pv=0;h.mort={s:0,e:3};P.hero(cur,h);act('💀 '+h.nom+' est mort'+(why?' ('+why+')':'')+'.');setTimeout(checkWipe,60)}
+function deathSave(h,m){if(!h||isDead(h))return;const ms=h.mort&&typeof h.mort==='object'?h.mort:{s:0,e:0},n=m.nat!=null?m.nat:(m.ds&&m.ds[0]),t=m.total;
+  if(n===20){h.pv=1;h.mort={s:0,e:0};h.etats=(h.etats||[]).filter(x=>x!=='Inconscient'&&x!=='Stable');P.hero(cur,h);act('✨ '+h.nom+' se relève avec 1 PV !');return}
+  if(n===1)ms.e+=2;else if(t>=10)ms.s+=1;else ms.e+=1;h.mort=ms;
+  if(ms.e>=3)return killHero(h,'3 échecs contre la mort');
+  if(ms.s>=3){h.mort={s:0,e:0};h.etats=[...new Set([...(h.etats||[]),'Stable'])];P.hero(cur,h);act('🩹 '+h.nom+' est stabilisé.');return}
+  P.hero(cur,h);act('☠ '+h.nom+' : '+ms.s+' succès, '+ms.e+' échec'+(ms.e>1?'s':'')+' contre la mort.')}
+function checkWipe(){if(!cur||cur.phase!=='jeu'||cur.fini||!isMaster()||!heroes.length||!heroes.every(isDead))return;
+  cur.fini='echec';cur.demandes=[];P.camp(cur);const solo=heroes.length===1;act(solo?'💀 '+heroes[0].nom+' est mort. La partie est terminée.':'💀 Tous les héros sont morts. La partie est terminée.');
+  const tell=()=>{if(busy){setTimeout(tell,800);return}mjReply(true,'[Table] '+(solo?'Le seul héros de la table est mort':'Tous les héros de la table sont morts')+' : la partie est TERMINÉE. Raconte une courte fin tragique (3 ou 4 phrases), sans proposer de suite, sans demander de jet et sans utiliser d\'outil.')};setTimeout(tell,400);renderPlay()}
+window.__tdm={heroes:()=>heroes,cur:()=>cur,der,forcedWeapon,deathSave,isDead};
 
 const specQ=[],specSeen=new Set();let specOn=false,specInit=false;
 function spectateRoll(m,big){if(specQ.length>4)specQ.shift();specQ.push({m,big});if(!specOn)specNext()}
@@ -877,7 +903,7 @@ function renderPrep(){if(!po.raf)po.raf=requestAnimationFrame(prepOrb);
   $('bLess').hidden=$('bMore').hidden=!isMaster();$('bLaunch').hidden=!isMaster();
   mjBox();
   if(isMaster()&&sample&&!mjOk&&mjAutoTried!==cur.id){mjAutoTried=cur.id;activateMJ()}
-  if(autoT&&rd>=n)$('bLaunch').textContent='Tous les héros sont prêts ! Départ dans '+Math.max(1,Math.ceil((autoAt-Date.now())/1000))+'…';
+  if(autoT&&rd>=n)$('bLaunch').textContent='Tous les héros sont prêts ! C\'est parti…';
   autoLaunch();
 }
 $('bLess').onclick=()=>{if(!cur)return;cur.nbj=Math.max(1,(cur.nbj||1)-1);P.camp(cur);render()};
@@ -893,8 +919,8 @@ async function launchGame(){if(!cur||cur.phase==='jeu'||launching)return;launchi
 function allReady(){const n=cur&&cur.nbj||1;return !!cur&&[...Array(n)].every((_,i)=>{const h=seatHero(i);return h&&h.pret})}
 function autoLaunch(){if(!isMaster()||!cur||cur.phase==='jeu')return;
   if(!allReady()){if(autoT){clearTimeout(autoT);autoT=null}return}
-  if(autoT)return;autoAt=Date.now()+2000;const tick=()=>{if(!cur||cur.phase==='jeu'){autoT=null;return}if(!allReady()){autoT=null;render();return}
-    const s=Math.ceil((autoAt-Date.now())/1000);if(s<=0){autoT=null;launchGame();return}$('bLaunch').textContent='Tous les héros sont prêts ! Départ dans '+s+'…';autoT=setTimeout(tick,250)};tick()}
+  if(autoT)return;autoAt=Date.now()+400;const tick=()=>{if(!cur||cur.phase==='jeu'){autoT=null;return}if(!allReady()){autoT=null;render();return}
+    const s=Math.ceil((autoAt-Date.now())/1000);if(s<=0){autoT=null;launchGame();return}$('bLaunch').textContent='Tous les héros sont prêts ! C\'est parti…';autoT=setTimeout(tick,100)};tick()}
 $('bLaunch').onclick=()=>launchGame();
 
 function renderPlay(){try{tvSync()}catch(e){console.warn(e)}
@@ -1025,6 +1051,7 @@ function sheetHTML(h){const d=der(h),c=CL[h.classe],pc=Math.max(0,Math.min(100,M
   if(!asks.length)o+='<p class="lock">🎲 Tes dés s\'activent quand le maître du jeu te demande un jet.</p>';
   else{o+='<p>Le maître du jeu te demande :</p>';asks.forEach(r=>{if(r.type==='attaque'){const imp=IMPRO.test((r.detail||'')+' '+(r.raison||'')),ia=impAtk(d);const impB='<button type="button" class="ask atkq" data-a="atk" data-v="imp"><b>🪨 Objet improvisé</b><span>1d20 '+sg(ia.bon)+' pour toucher</span><small>dégâts '+esc(ia.dmg)+' · sans bonus de maîtrise</small></button>';
     if(imp){o+='<div class="hint">⚔ Attaque improvisée'+(r.raison?'<br><small>'+esc(r.raison)+'</small>':'')+'</div>'+impB;return}
+    {const fw=forcedWeapon(h,d,r,impB);if(fw){o+='<div class="hint">⚔ Le maître du jeu t\'impose : <b>'+esc(fw.lbl)+'</b>'+(r.raison?'<br><small>'+esc(r.raison)+'</small>':'')+'</div>'+fw.html;return}}
     o+='<div class="hint">⚔ Ton attaque : choisis avec quoi tu frappes.'+(r.raison?'<br><small>'+esc(r.raison)+'</small>':'')+'</div>'+d.attacks.map((x,i)=>'<button type="button" class="ask atkq" data-a="atk" data-v="'+i+'"><b>⚔ '+esc(x.n)+'</b><span>1d20 '+sg(x.bon)+' pour toucher</span><small>dégâts '+esc(x.dmg)+' '+esc(x.type)+'</small></button>').join('')+
     (d.spell?(h.sorts||[]).filter(s=>s.d).map(s=>{const i=h.sorts.indexOf(s);return '<button type="button" class="ask atkq" data-a="satk" data-v="'+i+'"><b>✨ '+esc(s.n)+'</b><span>1d20 '+sg(d.spell.att)+' attaque de sort</span><small>dégâts '+esc(s.d)+'</small></button>'}).join(''):'')+impB}
     else if(r.type==='degats'){const L=[...d.attacks.map((x,i)=>({w:String(i),n:x.n,f:x.dmg})),{w:'imp',n:'Objet improvisé',f:impAtk(d).dmg},...(d.spell?(h.sorts||[]).map((s,i)=>({w:'s'+i,n:s.n,f:s.d})).filter(q=>q.f):[])].filter(q=>!lk||q.w===lk.w);
@@ -1123,7 +1150,7 @@ function processActs(){if(!isMaster()||!cur)return;let ch=false;
     if(a.t==='ready'){const h=heroes.find(x=>x.id===a.hid);if(h&&!h.pret){h.pret=true;P.hero(cur,h)}}
     /* un joueur demande au MJ de répéter : la TABLETTE relit sa dernière réponse */
     if(a.t==='replay'&&Date.now()-(m.ts||0)<60000&&!isPhone()){setTimeout(replayMJ,0)}
-    if(a.t==='rolled'){const n=(cur.demandes||[]).length;cur.demandes=(cur.demandes||[]).filter(r=>r.id!==a.rid);if(cur.demandes.length!==n)P.camp(cur)}});
+    if(a.t==='rolled'){const rq=(cur.demandes||[]).find(r=>r.id===a.rid);if(rq&&rq.type==='mort'&&m.total!=null)deathSave(heroes.find(x=>x.id===rq.hid),m);const n=(cur.demandes||[]).length;cur.demandes=(cur.demandes||[]).filter(r=>r.id!==a.rid);if(cur.demandes.length!==n)P.camp(cur)}});
   if(ch)store.set('applied',[...applied].slice(-500))}
 
 /* ================= le maître du jeu (Claude) ================= */
@@ -1191,14 +1218,16 @@ function who(q){if(/^(groupe|tous|tout le monde)$/i.test(String(q||'').trim()))r
 const save=h=>P.hero(cur,h);
 const act=t=>P.msg(cur,{role:'event',mj:1,text:t});
 const TOOLS=[
- {name:'demander_jet',description:"Demande un jet de dés à un héros ou au groupe. Les dés des joueurs sont VERROUILLÉS : ils ne lancent que ce que tu demandes ici. type : competence (detail = Perception, Discrétion, Athlétisme…), caracteristique ou sauvegarde (detail = Force, Dextérité, Constitution, Intelligence, Sagesse, Charisme), initiative, attaque (le joueur choisit son arme ; pour un objet lancé, un coup de poing ou toute arme de fortune, mets detail = « improvisé »), degats (après une attaque réussie), mort (jet contre la mort à 0 PV), libre (detail = formule comme 1d6). Le bonus est ajouté par l'application. Ensuite, annonce le jet et arrête-toi.",inputSchema:{type:'object',properties:Object.assign({},Q,{type:{type:'string',enum:['competence','caracteristique','sauvegarde','initiative','attaque','degats','mort','libre']},detail:{type:'string'},raison:{type:'string'}}),required:['qui','type']},
+ {name:'demander_jet',description:"Demande un jet de dés à un héros ou au groupe. Les dés des joueurs sont VERROUILLÉS : ils ne lancent que ce que tu demandes ici. type : competence (detail = Perception, Discrétion, Athlétisme…), caracteristique ou sauvegarde (detail = Force, Dextérité, Constitution, Intelligence, Sagesse, Charisme), initiative, attaque (le joueur choisit son arme ; pour un objet lancé, un coup de poing ou toute arme de fortune, mets detail = « improvisé » ; si l'histoire impose une arme précise, mets son nom exact tiré de la fiche du héros dans detail : le joueur ne pourra frapper qu'avec elle ; sinon laisse detail vide), degats (après une attaque réussie), mort (jet contre la mort à 0 PV : l'application compte les succès et échecs ; 3 échecs = mort ; quand tous les héros sont morts, la partie se termine toute seule), libre (detail = formule comme 1d6). Le bonus est ajouté par l'application. Ensuite, annonce le jet et arrête-toi.",inputSchema:{type:'object',properties:Object.assign({},Q,{type:{type:'string',enum:['competence','caracteristique','sauvegarde','initiative','attaque','degats','mort','libre']},detail:{type:'string'},raison:{type:'string'}}),required:['qui','type']},
   run:f=>{const L=who(f.qui);cur.demandes=(cur.demandes||[]).filter(r=>!L.some(h=>h.id===r.hid&&r.type===f.type));L.forEach(h=>cur.demandes.push({id:uid(),hid:h.id,nom:h.nom,type:f.type,detail:String(f.detail||'').slice(0,40),raison:String(f.raison||'').slice(0,80),ts:Date.now()}));P.camp(cur);renderPlay();act('🎲 Jet demandé : '+reqTitle({type:f.type,detail:f.detail})+' pour '+L.map(h=>h.nom).join(', '));return{ok:true,pour:L.map(h=>h.nom)}}},
  {name:'lancer_des',description:"Lance des dés pour les monstres, les PNJ ou le hasard (ex. 1d20+4, 2d6+2).",inputSchema:{type:'object',properties:{formule:{type:'string'},pour:{type:'string',description:'Qui lance (ex. le gobelin)'},critique:{type:'boolean'}},required:['formule']},run:f=>{const r=rollF(f.formule,!!f.critique);P.msg(cur,{role:'event',mj:1,text:'Le maître du jeu lance '+f.formule+(f.pour?' pour '+f.pour:'')+(f.critique?' (critique)':'')+' : '+r.t+' (dés '+r.ds.join(', ')+')',total:r.t,k:+((String(f.formule).match(/d(\d+)/)||[0,20])[1]),hue:272});return{total:r.t,des:r.ds}}},
  {name:'perso_pv',description:"Dégâts, soins ou PV temporaires d'un héros. À 0 PV il tombe inconscient ; les soins le relèvent.",inputSchema:{type:'object',properties:Object.assign({},Q,{degats:{type:'integer'},soins:{type:'integer'},temp:{type:'integer'}}),required:['qui']},
-  run:f=>who(f.qui).map(h=>{const mx=der(h).hpmax;if(f.degats){let n=f.degats;const t=Math.min(h.tmp||0,n);h.tmp=(h.tmp||0)-t;n-=t;h.pv=Math.max(0,h.pv-n);if(h.pv===0&&!(h.etats||[]).includes('Inconscient'))h.etats=[...(h.etats||[]),'Inconscient']}
+  run:f=>who(f.qui).map(h=>{const mx=der(h).hpmax;if(f.degats){let n=f.degats;const t=Math.min(h.tmp||0,n);h.tmp=(h.tmp||0)-t;n-=t;const was0=h.pv===0;const over=n-h.pv;h.pv=Math.max(0,h.pv-n);if(h.pv===0&&!(h.etats||[]).includes('Inconscient'))h.etats=[...(h.etats||[]),'Inconscient'];
+     if(h.pv===0&&!isDead(h)&&n>0){if(!was0&&over>=mx){save(h);killHero(h,'coup fatal');return{nom:h.nom,pv:0,mort:true}}if(was0){const ms=h.mort&&typeof h.mort==='object'?h.mort:{s:0,e:0};ms.e+=1;h.mort=ms;if(ms.e>=3){save(h);killHero(h,'frappé à terre');return{nom:h.nom,pv:0,mort:true}}}}}
+   if(f.soins&&h.pv===0)h.mort={s:0,e:0};
    if(f.soins){h.pv=Math.min(mx,h.pv+f.soins);if(h.pv>0)h.etats=(h.etats||[]).filter(x=>x!=='Inconscient')}if(f.temp)h.tmp=Math.max(h.tmp||0,f.temp);save(h);act((f.soins?'💚 ':'❤ ')+h.nom+' : '+(f.degats?'−'+f.degats+' ':'')+(f.soins?'+'+f.soins+' ':'')+'→ '+h.pv+'/'+mx+' PV');return{nom:h.nom,pv:h.pv,pvmax:mx}})},
  {name:'perso_etat',description:"Ajoute ou retire des états (Empoisonné, À terre, Effrayé, Agrippé, Invisible, Étourdi…).",inputSchema:{type:'object',properties:Object.assign({},Q,{ajouter:{type:'array',items:{type:'string'}},retirer:{type:'array',items:{type:'string'}}}),required:['qui']},
-  run:f=>who(f.qui).map(h=>{h.etats=[...new Set([...(h.etats||[]),...(f.ajouter||[])])].filter(x=>!(f.retirer||[]).some(r=>nz(r)===nz(x)));save(h);act('✦ '+h.nom+' : '+(h.etats.join(', ')||'plus aucun état'));return{nom:h.nom,etats:h.etats}})},
+  run:f=>who(f.qui).map(h=>{h.etats=[...new Set([...(h.etats||[]),...(f.ajouter||[])])].filter(x=>!(f.retirer||[]).some(r=>nz(r)===nz(x)));save(h);if(isDead(h))setTimeout(checkWipe,60);act('✦ '+h.nom+' : '+(h.etats.join(', ')||'plus aucun état'));return{nom:h.nom,etats:h.etats}})},
  {name:'perso_objet',description:"Donne (quantite positive) ou retire un objet, ou de l'or avec or.",inputSchema:{type:'object',properties:Object.assign({},Q,{objet:{type:'string'},retirer:{type:'boolean'},or:{type:'integer'}}),required:['qui']},
   run:f=>who(f.qui).map(h=>{if(f.objet){if(f.retirer)h.objets=(h.objets||[]).filter(x=>nz(x)!==nz(f.objet));else h.objets=[...(h.objets||[]),String(f.objet).slice(0,60)]}if(f.or)h.po=Math.max(0,(h.po||0)+f.or);save(h);act('🎒 '+h.nom+' : '+(f.objet?(f.retirer?'perd ':'reçoit ')+f.objet:'')+(f.or?' '+(f.or>0?'+':'')+f.or+' po':''));return{nom:h.nom,objets:h.objets,po:h.po}})},
  {name:'perso_niveau',description:"Fait monter un héros d'un niveau (PV et maîtrise recalculés).",inputSchema:{type:'object',properties:Q,required:['qui']},run:f=>who(f.qui).map(h=>{const b=der(h).hpmax;h.niveau=Math.min(20,(h.niveau||1)+1);h.pv=Math.min(der(h).hpmax,h.pv+der(h).hpmax-b);save(h);act('⭐ '+h.nom+' passe au niveau '+h.niveau+' !');return{nom:h.nom,niveau:h.niveau}})},
@@ -1257,7 +1286,9 @@ async function mjReply(force,extra,opening){
     if(conv[conv.length-1].role!=='user')conv.push({role:'user',content:'[Table] À toi, maître du jeu.'});
     const table0=conv[0].content;conv[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+table0};
     const tools=TOOLS.filter(t=>(!opening||(t.name!=='demander_jet'&&t.name!=='lancer_des'&&t.name!=='scenario'))&&(t.name!=='scenario'||!!scenOf(cur)||!!cur.duree)).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:x=>{mjState(t.name==='demander_jet'?'demande un jet…':t.name==='lancer_des'?'lance les dés…':'met à jour les fiches…','think');return t.run(x||{})}}));
-    if(tts)tts.stop();
+    /* le MJ ne se coupe pas : s'il parle encore, la suite est lue après la fin de sa phrase */
+    {const lm0=[...msgs].reverse().find(m=>m.role==='assistant');tv.hold=!force&&!!(speaking||(tts&&tts.active&&tts.active()))&&lm0?lm0.id:''}
+    if(tts&&!tv.hold)tts.stop();
     const r=await sample(conv,{tools,cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');if(tv.on)tvText();const L=$('log'),t=L.lastElementChild&&L.lastElementChild.querySelector&&L.lastElementChild.querySelector('.t');if(t&&L.lastElementChild.className==='m-mj')t.textContent=text;else renderLog();feed(text,false)}});
     let ans=dedupeAns((r&&r.text||'').trim());
     /* parfois l'IA utilise ses outils puis oublie de parler : on lui redemande le récit, sans outils, avec l'état à jour */
