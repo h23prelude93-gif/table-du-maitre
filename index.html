@@ -439,6 +439,49 @@ dialog{border-radius:8px;background:radial-gradient(140% 90% at 50% 0%,rgba(255,
 .ph .sect{margin:18px 2px 0;font:900 13px var(--deco);letter-spacing:.12em;text-transform:uppercase;color:#7a4a1c}
 .ear.rp{background:linear-gradient(#3e2716,#1e120a);color:#f6e3b8;border:1px solid var(--gold2)}
 .bh{flex-wrap:wrap}
+.tvstage{display:none}
+body.tv .wrap{max-width:none;padding:0}
+body.tv .play{grid-template-columns:minmax(0,1fr) clamp(320px,25vw,440px);grid-template-rows:minmax(0,1fr) auto;gap:0;height:calc(100vh - 64px);align-items:stretch}
+body.tv .tvstage{display:block;grid-column:1;grid-row:1;position:relative;overflow:hidden;min-height:0;background:radial-gradient(80% 70% at 50% 33%,rgba(70,30,100,.42),transparent 70%),radial-gradient(120% 90% at 50% 115%,rgba(140,50,20,.4),transparent 60%),#07040a}
+body.tv #tvCv{position:absolute;inset:0;width:100%;height:100%}
+body.tv .heroes{grid-column:1;grid-row:2;display:flex;flex-wrap:nowrap;gap:16px;padding:12px 22px 16px;overflow-x:auto;background:linear-gradient(#0b0608,#120a0b)}
+body.tv .heroes .hc{flex:0 0 clamp(220px,17vw,290px)}
+body.tv .book{grid-column:2;grid-row:1/3;min-height:0;height:100%;border-radius:0;display:flex;flex-direction:column}
+body.tv .book .log{max-height:none;flex:1;min-height:0;padding:14px 18px}
+body.tv .book .bh .orb{display:none}
+.tvhud{position:absolute;left:26px;right:26px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;z-index:3}
+.tvhud b{display:block;font:900 clamp(24px,2.2vw,40px)/1.1 var(--deco);background:linear-gradient(#fff3d0,#f2c46a 55%,#b07a28);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1206)}
+.tvhud span{display:block;margin-top:6px;font:600 clamp(13px,1vw,18px) var(--ui);color:#d9bfa0;max-width:60ch}
+.tvb{flex:none;padding:8px 14px;border-radius:10px;border:1px solid var(--gold2);background:linear-gradient(#3e2716,#1e120a);color:#f6e3b8;font:700 14px Cinzel,serif;cursor:pointer}
+.tvst{position:absolute;left:0;right:0;top:54%;text-align:center;z-index:3;font:800 clamp(13px,1vw,17px) var(--ui);letter-spacing:.3em;text-transform:uppercase;color:#f2c46a;opacity:0;transition:opacity .4s;text-shadow:0 0 18px rgba(255,180,80,.7)}
+.tvst.on{opacity:.9}.tvst.think{color:#cda6ff;text-shadow:0 0 18px rgba(170,110,255,.8);animation:tvp 1.4s ease-in-out infinite}
+@keyframes tvp{50%{opacity:.4}}
+.tvsay{position:absolute;left:6%;right:6%;bottom:3.5%;max-height:36%;overflow-y:auto;z-index:3;padding:18px 30px 22px;border-radius:20px;color:#f6ead2;scrollbar-width:thin;scrollbar-color:#a8762c transparent;
+  background:linear-gradient(rgba(24,12,9,.86),rgba(10,5,4,.93));border:1px solid rgba(226,182,90,.75);box-shadow:0 0 0 4px rgba(10,5,3,.7),0 0 60px rgba(255,170,80,.18),0 30px 60px rgba(0,0,0,.6)}
+.tvsay .w{display:block;margin-bottom:6px;font:800 12px var(--ui);letter-spacing:.3em;color:#e2b65a}
+.tvsay .tt{font:400 clamp(20px,1.9vw,34px)/1.45 Alegreya,serif;white-space:pre-wrap;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.tvsay .tt::first-letter{font-family:var(--deco);font-weight:900;color:#f2c46a;font-size:1.25em}
+.tvsay.in{animation:tvin .6s cubic-bezier(.2,1,.3,1)}
+@keyframes tvin{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.tvrolls{position:absolute;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;background:transparent}
+.tvroll{grid-area:1/1;display:flex;align-items:center;gap:6px;padding:12px 36px 12px 6px;border-radius:26px;background:radial-gradient(120% 140% at 0 50%,hsl(var(--h) 50% 22% / .96),rgba(12,6,8,.97));border:1px solid #e2b65a;
+  box-shadow:0 0 0 4px rgba(10,5,3,.8),0 0 80px hsl(var(--h) 80% 50% / .35),0 40px 80px rgba(0,0,0,.7);animation:tvrin .45s cubic-bezier(.2,1.4,.4,1)}
+.tvroll.crit{border-color:#fff0b0;box-shadow:0 0 0 4px rgba(10,5,3,.8),0 0 140px rgba(255,200,80,.75),0 40px 80px rgba(0,0,0,.7)}
+.tvroll.fumble{border-color:#ff6a4a;box-shadow:0 0 0 4px rgba(10,5,3,.8),0 0 110px rgba(255,60,30,.6),0 40px 80px rgba(0,0,0,.7)}
+.tvroll.bye{opacity:0;transform:scale(.96);transition:opacity .5s,transform .5s}
+@keyframes tvrin{from{opacity:0;transform:scale(.85)}}
+.tvroll canvas{flex:none}
+.tvroll .tri{min-width:0;opacity:0;transform:translateX(-16px);transition:opacity .4s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+.tvroll.show .tri{opacity:1;transform:none}
+.tvroll .tw{font:900 clamp(24px,2.2vw,38px)/1.1 var(--deco);color:hsl(var(--h) 85% 78%);text-shadow:0 0 18px hsl(var(--h) 80% 50% / .6)}
+.tvroll .tl{margin-top:4px;font:700 clamp(15px,1.2vw,21px) var(--ui);color:#eadbbd}
+.tvroll .tc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font:700 22px Cinzel,serif;color:#f6e3c8}
+.tvroll .dch{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(226,182,90,.45)}
+.tvroll .dch small{font:700 10px var(--ui);color:#c9a463}
+.tvroll .bon{color:#9ff0c4}.tvroll .tc i{font-style:normal;color:#c9a463}
+.tvroll .tt2{margin-top:2px;font:700 clamp(64px,6vw,110px)/1 Cinzel,serif;background:linear-gradient(#fff6d6,#ffd27a 55%,#c98420);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,190,80,.55))}
+.tvroll .tb{font:800 15px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:#ffe08a}.tvroll.fumble .tb{color:#ff8a6a}
+
 @media(prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
 <script src="config.js"></script>
@@ -595,6 +638,69 @@ function dieIcon(k,n,hu){hu=hu==null?352:hu;const key=k+'|'+n+'|'+hu;if(dieIco[k
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(Z/2+6,Z/2+14,Z*.36,Z*.3,0,0,7);ctx.filter='blur(6px)';ctx.fill();ctx.filter='none';
   drawDie(ctx,g,q,Z/2,Z/2,Z*.43,hu,{face:fi,label:n});try{return dieIco[key]=cv.toDataURL()}catch(e){return ''}}
 /* les jets des AUTRES : petite animation 3D non bloquante (téléphones et tablette) */
+/* ================= mode télé : la table du MJ en grand (TV) ================= */
+const tv={on:false,cv:null,ctx:null,raf:0,q:Q4.norm([.3,.2,.1,.9]),lastId:'',t0:performance.now(),stars:null};
+const tvWanted=()=>!isPhone()&&!!cur&&cur.phase==='jeu'&&isMaster()&&innerWidth>=980&&cfg.tv!==false;
+function tvSetup(){const P=$('vPlay');if(!P||$('tvStage'))return;const s=document.createElement('div');s.id='tvStage';s.className='tvstage';
+  s.innerHTML='<canvas id="tvCv" aria-hidden="true"></canvas><div class="tvhud"><div class="tvt"><b id="tvTitle"></b><span id="tvGoal"></span></div><button type="button" class="tvb" id="tvFull">⛶ Plein écran</button></div><div class="tvst" id="tvSt"></div><div class="tvsay" id="tvSay" aria-live="polite"><span class="w">LE MAÎTRE DU JEU</span><div class="tt" id="tvText"></div></div><div class="tvrolls" id="tvRolls"></div>';
+  P.prepend(s);$('tvFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};tv.cv=$('tvCv');tv.ctx=tv.cv.getContext('2d');
+  tv.stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),z:Math.random(),s:Math.random()*6.28}))}
+function tvSync(){const want=tvWanted();if(want!==tv.on){tv.on=want;document.body.classList.toggle('tv',want);if(want){tvSetup();cancelAnimationFrame(tv.raf);tv.raf=requestAnimationFrame(tvLoop)}else cancelAnimationFrame(tv.raf)}if(want)tvText()}
+addEventListener('resize',()=>{try{tvSync()}catch(e){}});
+function tvText(){const el=$('tvText');if(!el||!cur)return;const lm=[...msgs].reverse().find(m=>m.role==='assistant');
+  const txt=live!=null?(clean(live)||'…'):(lm?clean(lm.text):'Le maître du jeu prépare l\'aventure…');const id=live!=null?'live':(lm?lm.id:'');
+  const box=$('tvSay');if(id!==tv.lastId&&!(tv.lastId==='live'&&lm&&id===lm.id)){box.classList.remove('in');void box.offsetWidth;box.classList.add('in')}tv.lastId=id;
+  if(el.textContent!==txt){el.textContent=txt;box.scrollTop=box.scrollHeight}
+  const sc=scenOf(cur);$('tvTitle').textContent=sc?sc.titre:(cur.nom||'');$('tvGoal').textContent=sc&&sc.but?'But : '+sc.but:'';
+  const st=document.body.dataset.s||'';$('tvSt').textContent=st==='think'?'Le maître du jeu réfléchit…':(st==='talk'||speaking)?'Le maître du jeu raconte':'';$('tvSt').className='tvst'+(st==='think'?' on think':(st==='talk'||speaking)?' on':'')}
+function drawWire(ctx,g,q,x,y,size,col,a){const P=g.V.map(v=>{const w=Q4.rot(q,v);return[x+w[0]*size,y+w[1]*size]});ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
+  g.F.forEach(f=>{const n=Q4.rot(q,f.n),front=n[2]>0;ctx.strokeStyle='rgba('+col+','+(a*(front?1:.28))+')';ctx.lineWidth=front?2.2:1;ctx.beginPath();f.f.forEach((j,m)=>m?ctx.lineTo(P[j][0],P[j][1]):ctx.moveTo(P[j][0],P[j][1]));ctx.closePath();ctx.stroke()});ctx.restore()}
+function tvLoop(){const cv=tv.cv,ctx=tv.ctx;if(!cv||!tv.on)return;try{const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;
+  if(W&&H){if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const t=(performance.now()-tv.t0)/1000,st=document.body.dataset.s||'',talk=st==='talk'||speaking,think=st==='think';
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H*.33,R=Math.min(W,H)*.2,amp=talk?(.78+.22*Math.sin(t*9)*Math.sin(t*3.3)):think?.62+.14*Math.sin(t*4):.45+.08*Math.sin(t*1.4);
+  const col=talk?'255,190,100':think?'175,120,255':'120,150,255';
+  /* braises qui montent en 3D (parallaxe) */
+  ctx.globalCompositeOperation='lighter';tv.stars.forEach(p=>{p.y-=(.0006+p.z*.0016)*(think?2:1);if(p.y<-.05){p.y=1.05;p.x=Math.random()}const x=(p.x+Math.sin(t*.4+p.s)*.01)*W,y=p.y*H,r=.6+p.z*2.4,a=(.25+.5*p.z)*(.6+.4*Math.sin(t*2+p.s));
+    ctx.fillStyle='rgba(255,'+(150+p.z*80|0)+',80,'+a+')';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});ctx.globalCompositeOperation='source-over';
+  let g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*2.4);g.addColorStop(0,'rgba('+col+','+(.34*amp)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* anneaux runiques en perspective */
+  ctx.save();ctx.translate(cx,cy);[1.1,1.4,1.72].forEach((k,i)=>{ctx.save();ctx.scale(1,.42+.1*i);ctx.rotate((i%2?-1:1)*t*(think?.55:talk?.3:.12)*(i+1)*.6);ctx.strokeStyle='rgba(226,182,90,'+(.22+.14*amp)+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,R*k,0,7);ctx.stroke();
+    const n=12+i*8;for(let j=0;j<n;j++){ctx.save();ctx.rotate(j/n*6.283);ctx.fillStyle='rgba(255,215,140,'+(.22+.3*amp)+')';ctx.fillRect(R*k-2,-1.4,j%3?7:14,2.8);ctx.restore()}ctx.restore()});ctx.restore();
+  tv.q=Q4.norm(Q4.mul(Q4.axis([.2,1,.35],(think?.02:.006)*(talk?2:1)),tv.q));
+  drawWire(ctx,GEO[20],tv.q,cx,cy,R*.95,'255,205,130',.5*amp+.2);
+  g=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.55*(.8+.35*amp));g.addColorStop(0,'rgba(255,250,235,'+(.95*amp)+')');g.addColorStop(.35,'rgba('+col+','+(.55*amp)+')');g.addColorStop(1,'rgba('+col+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*.65,0,7);ctx.fill();
+  if(talk){ctx.strokeStyle='rgba(255,220,150,.55)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=80;i++){const x=cx-R*1.5+i*R*3/80,y=cy+R*1.25+Math.sin(i*.45+t*14)*Math.sin(i/80*3.14)*R*.12*amp;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}}}catch(e){console.warn(e)}
+  tv.raf=requestAnimationFrame(tvLoop)}
+/* jet en grand au centre de la télé, avec le détail du calcul */
+const tvQ=[];let tvBusy=false;
+function tvRoll(m){if(tvQ.length>5)tvQ.shift();tvQ.push(m);if(!tvBusy)tvRollNext()}
+function rollParts(m){const tx=String(m.text||'');if(m.role==='event'){const mm=tx.match(/lance (\S+)(?: pour (.+?))?(?: \(critique\))? :/);return{who:'Le maître du jeu',lbl:mm&&mm[2]?mm[2]:'',f:mm?mm[1]:''}}
+  const a=tx.split(' · ');return{who:a[0],lbl:(a[1]||'').split(' : ')[0],f:(tx.split(' : ')[1]||'').split(' = ')[0]}}
+function tvRollNext(){const m=tvQ.shift(),host=$('tvRolls');if(!m||!host){tvBusy=false;return}tvBusy=true;
+  const many=m.ds&&m.ds.length>6,vals=(m.ds&&m.ds.length?m.ds.slice(0,6).map((v,i)=>({v,k:(m.dk||[])[i]||m.k||6})):[{v:m.nat!=null?m.nat:m.total,k:m.k||20}]);
+  const sum=vals.reduce((a,x)=>a+x.v,0),bonus=many?0:m.total-sum,nat=vals.length===1&&vals[0].k===20?vals[0].v:0,p=rollParts(m),hu=m.hue==null?(m.role==='event'?272:352):m.hue;
+  const el=document.createElement('div');el.className='tvroll'+(nat===20?' crit':nat===1?' fumble':'');el.style.setProperty('--h',hu);
+  el.innerHTML='<canvas></canvas><div class="tri"><div class="tw"></div><div class="tl"></div><div class="tc"></div><div class="tt2"></div><div class="tb"></div></div>';
+  el.querySelector('.tw').textContent=p.who;el.querySelector('.tl').textContent=[p.lbl,p.f].filter(Boolean).join(' · ');
+  el.querySelector('.tc').innerHTML=vals.map(x=>'<span class="dch">'+esc(x.v)+'<small>d'+esc(x.k)+'</small></span>').join('<i>+</i>')+(many?'<i>…</i>':'')+(bonus?'<i>'+(bonus>0?'+':'−')+'</i><span class="bon">'+Math.abs(bonus)+'</span>':'')+'<i>=</i>';
+  el.querySelector('.tt2').textContent=m.total;el.querySelector('.tb').textContent=nat===20?'20 naturel ! Réussite critique':nat===1?'1 naturel… Échec critique':'';
+  host.appendChild(el);const cv=el.querySelector('canvas'),W=Math.min(560,innerWidth*.32),H=W*.56,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';const ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  const S=Math.min(W*.17,(W-40)/vals.length/2.3),parts=[];
+  const D=vals.map((x,i)=>{const g=geoOf(x.k);let fi=g.F.findIndex(f=>f.v==x.v);const lab=fi<0?x.v:null;if(fi<0)fi=0;
+    return{g,fi,lab,tx:W/2+(i-(vals.length-1)/2)*S*2.3,q:Q4.norm([Math.random()-.5,Math.random()-.5,Math.random()-.5,Math.random()-.5]),w:[(Math.random()-.5)*.55,(Math.random()-.5)*.55,(Math.random()-.5)*.35],qt:null,q0:null,cx:0,cy:0}});
+  const T0=performance.now(),DUR=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1900;let burst=false;
+  function fr(now){try{const t=Math.min(1,(now-T0)/DUR),tt=Math.min(1,t/.7),e=1-Math.pow(1-tt,3);ctx.clearRect(0,0,W,H);
+    D.forEach(o=>{const x=-S*2+(o.tx+S*2)*e,bounce=Math.abs(Math.cos(tt*Math.PI*2.5))*(1-tt)*H*.42,y=H*.58-bounce;
+      if(t<.7)o.q=Q4.norm(Q4.mul(Q4.axis(o.w,V3.len(o.w)*(1.25-tt)),o.q));else{if(!o.qt){o.qt=faceQ(o.g,o.fi,(Math.random()-.5)*.3);o.q0=o.q}o.q=Q4.slerp(o.q0,o.qt,Math.min(1,1-Math.pow(1-(t-.7)/.3,3)))}
+      ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(x,H*.58+S*.95,S*.95,S*.26,0,0,7);ctx.fill();
+      drawDie(ctx,o.g,o.q,x,y,S,hu,t>=1?{face:o.fi,label:o.lab,glow:true}:{hide:true});o.cx=x;o.cy=y});
+    if(t>=1&&!burst){burst=true;el.classList.add('show');const n=nat===20?110:nat===1?40:26;D.forEach(o=>{for(let i=0;i<n/D.length;i++){const a=Math.random()*6.283,v=(nat===20?8:4)*(.3+Math.random());parts.push({x:o.cx,y:o.cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,l:1,c:nat===1?'255,80,50':'255,210,120'})}})}
+    ctx.globalCompositeOperation='lighter';parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.15;q.vx*=.97;q.l-=.018;if(q.l>0){ctx.fillStyle='rgba('+q.c+','+q.l+')';ctx.beginPath();ctx.arc(q.x,q.y,2.4,0,7);ctx.fill()}});ctx.globalCompositeOperation='source-over';
+    if(t<1||parts.some(q=>q.l>0))requestAnimationFrame(fr)}catch(e){console.warn(e);el.classList.add('show')}}
+  requestAnimationFrame(fr);setTimeout(()=>{if(!burst)fr(T0+DUR)},DUR+250);setTimeout(()=>{el.classList.add('bye');setTimeout(()=>{el.remove();tvRollNext()},500)},DUR+3800)}
+
 const specQ=[],specSeen=new Set();let specOn=false,specInit=false;
 function spectateRoll(m,big){if(specQ.length>4)specQ.shift();specQ.push({m,big});if(!specOn)specNext()}
 function specNext(){const it=specQ.shift();if(!it){specOn=false;return}specOn=true;const m=it.m,big=it.big;
@@ -618,7 +724,7 @@ function specNext(){const it=specQ.shift();if(!it){specOn=false;return}specOn=tr
 /* repère les nouveaux jets arrivés depuis l'ouverture de la page (pas ceux d'avant) */
 function specScan(big,mine){if(!specInit){msgs.forEach(m=>specSeen.add(m.id));specInit=true;return}
   msgs.forEach(m=>{if(specSeen.has(m.id))return;specSeen.add(m.id);if(Date.now()-(m.ts||0)>30000)return;
-    if((m.role==='roll'&&m.total!=null&&(!mine||m.hid!==mine))||(m.role==='event'&&m.total!=null))spectateRoll(m,big)})}
+    if((m.role==='roll'&&m.total!=null&&(!mine||m.hid!==mine))||(m.role==='event'&&m.total!=null)){if(big&&tv.on)tvRoll(m);else spectateRoll(m,big)}})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{for(const k in dieIco)delete dieIco[k];try{if(isPhone())renderPhone();else if(cur&&cur.phase==='jeu')renderLog()}catch(e){}});
 
 /* ================= stockage partagé (base de l'app) ou cet appareil ================= */
@@ -759,7 +865,7 @@ function autoLaunch(){if(!isMaster()||!cur||cur.phase==='jeu')return;
     const s=Math.ceil((autoAt-Date.now())/1000);if(s<=0){autoT=null;launchGame();return}$('bLaunch').textContent='Tous les héros sont prêts ! Départ dans '+s+'…';autoT=setTimeout(tick,250)};tick()}
 $('bLaunch').onclick=()=>launchGame();
 
-function renderPlay(){
+function renderPlay(){try{tvSync()}catch(e){console.warn(e)}
   const c=cur,H=$('heroes');H.textContent='';const asks=(c.demandes||[]);
   heroes.slice().sort((a,b)=>(a.seat??99)-(b.seat??99)).forEach(h=>{const d=der(h),pc=Math.max(0,Math.min(100,Math.round(100*h.pv/d.hpmax))),ask=asks.filter(r=>r.hid===h.id);
     const e=document.createElement('div');const tn=c.tour&&nz(c.tour.o[c.tour.i])===nz(h.nom);e.className='hc'+(ask.length||tn?' hot':'');e.style.setProperty('--h',hue(CL[h.classe].n));
@@ -783,6 +889,7 @@ function renderLog(){
   if(live!=null){L.appendChild(msgEl({role:'assistant',text:live||'…'}))}
   if(mjErr&&isMaster()){const d=document.createElement('div');d.className='m-err';d.innerHTML='<p class="m-ev"></p><button type="button" class="pbtn p">↻ Relancer le maître du jeu</button>';d.querySelector('p').textContent=mjErr;d.querySelector('button').onclick=()=>{mjErr='';mjReply(true)};L.appendChild(d)}
   if(end)L.scrollTop=L.scrollHeight;
+  if(tv.on)tvText();
 }
 const seenRoll=new Set();
 function msgEl(m){const d=document.createElement('div');
@@ -832,7 +939,12 @@ $('ph').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   const h=myHero();if(!h)return;const a=b.dataset.a,v=b.dataset.v;
   if(a==='pmic'){phoneMic(false);return}
   if(a==='focustalk'){const el=$('pTalk');if(el){el.scrollIntoView({block:'center'});el.focus()}return}
-  if(a==='pvplay'){if(speaking||(SS&&SS.speaking)){pvHush();setTimeout(renderPhone,80);return}const lm=[...msgs].reverse().find(m=>m.role==='assistant');const t=pvPending||(lm?clean(lm.text):'');pvSay(t,true);renderPhone();return}
+  if(a==='pvplay'){if(speaking||(SS&&SS.speaking)){pvHush();setTimeout(renderPhone,80);return}
+    if(Date.now()-(window.__rpAt||0)<6000)return;window.__rpAt=Date.now();
+    P.msg(cur,{role:'event',text:'🔁 '+heroName(h)+' demande au maître du jeu de répéter.',act:{t:'replay',hid:h.id}});
+    if(cfg.hearMJ){const lm=[...msgs].reverse().find(m=>m.role==='assistant');if(lm)pvSay(clean(lm.text),true)}
+    b.textContent='✓ Demandé à la table';setTimeout(()=>{if(b.isConnected)b.textContent='🔁 Faire répéter'},2500);return}
+  if(a==='pvlocal'){const lm=[...msgs].reverse().find(m=>m.role==='assistant');const t=pvPending||(lm?clean(lm.text):'');pvSay(t,true);renderPhone();return}
   if(a==='pvoice'){cfg.hearMJ=!cfg.hearMJ;saveCfg();if(cfg.hearMJ){pvSeen();pvSay('Tu entends maintenant le maître du jeu.',true)}else pvStop();renderPhone();return}
   if(a==='ready'){if(h.pret)return;h.pret=true;renderPhone();P.msg(cur,{role:'event',text:heroName(h)+' est prêt.',act:{t:'ready',hid:h.id}});return}
   if(a==='talk'){sendTalk(h);return}
@@ -874,7 +986,7 @@ function sheetHTML(h){const d=der(h),c=CL[h.classe],pc=Math.max(0,Math.min(100,M
   if(cur.phase!=='jeu')o+=h.pret?'<div class="ready ok">✓ Tu es prêt. La partie commence dès que la tablette la lance.</div>':'<button type="button" class="ready" data-a="ready">Je suis prêt</button>';
   if(cur.tour&&nz(cur.tour.o[cur.tour.i])===nz(h.nom))o+='<div class="ready ok" style="background:#fff4d6;color:#6a4610">⚔ C\'est ton tour ! Dis au maître du jeu ce que tu fais.</div>';
   const lastMJ=[...msgs].reverse().find(m=>m.role==='assistant');if(cur.phase==='jeu'&&cur.mjBusy&&Date.now()-cur.mjBusy<120000)o+='<div class="mjthink">🔮 Le maître du jeu prépare sa réponse…</div>';
-  if(cur.phase==='jeu'&&lastMJ)o+='<div class="mjsay"><div class="mjhead"><b>LE MAÎTRE DU JEU</b>'+(pvAvail()?'<button type="button" class="pvre" data-a="pvplay">'+((speaking||(SS&&SS.speaking))?'⏹ Arrêter':'🔁 Réécouter')+'</button>':'')+'</div>'+'<div class="mjt" data-id="'+esc(lastMJ.id)+'" tabindex="0">'+esc(lastMJ.text)+'</div>'+'</div>';
+  if(cur.phase==='jeu'&&lastMJ)o+='<div class="mjsay"><div class="mjhead"><b>LE MAÎTRE DU JEU</b>'+(pvAvail()?'<button type="button" class="pvre" data-a="pvplay">'+((speaking||(SS&&SS.speaking))?'⏹ Arrêter':'🔁 Faire répéter')+'</button>':'')+'</div>'+'<div class="mjt" data-id="'+esc(lastMJ.id)+'" tabindex="0">'+esc(lastMJ.text)+'</div>'+'</div>';
   const lr=lastRoll&&Date.now()-lastRoll.ts<90000?lastRoll:null;
   o+='<div class="dice">'+(lr?'<div class="res">'+dieSVG(lr.k,lr.total,lr.hue)+'<div><b>'+esc(lr.total)+'</b><small>'+esc(lr.text)+'</small><em>✓ Envoyé au maître du jeu</em></div></div>':'');
   if((cur.demandes||[]).some(r=>r.hid===h.id&&rolledFor(r.id)))o+='<p class="hint">⏳ Ton jet est bien parti. Le maître du jeu le lit dans un instant…</p>';
@@ -897,7 +1009,7 @@ function sheetHTML(h){const d=der(h),c=CL[h.classe],pc=Math.max(0,Math.min(100,M
   if(d.spell)o+='<details class="box"><summary>Sorts · DD '+d.spell.dd+' · attaque '+sg(d.spell.att)+'</summary><p style="margin:8px 0 0;font-size:14px">'+(h.sorts||[]).map(s=>esc(s.n)+(s.niv?' (niv. '+s.niv+')':' (mineur)')).join(' · ')+'</p></details>';
   o+='<details class="box"><summary>Caractéristiques et compétences</summary><div class="ab">'+CAR.map(k=>'<div><small>'+CARS[k]+'</small><b>'+d.sc[k]+'</b><em>'+sg(mod(d.sc[k]))+'</em></div>').join('')+'</div><div class="sk">'+ALLSK.map(n=>'<span class="'+((h.comp||[]).includes(n)?'p':'')+'">'+n+'<b>'+sg(d.skills[n])+'</b></span>').join('')+'</div></details>';
   o+='<details class="box"><summary>Sac · '+(h.po||0)+' po</summary><p style="margin:8px 0 0;font-size:14px">'+esc([c.a||'Pas d\'armure',c.s?'Bouclier':'',...c.w,...(h.objets||[])].filter(Boolean).join(' · '))+'</p>'+(h.notes?'<p style="font-size:14px;white-space:pre-wrap">'+esc(h.notes)+'</p>':'')+'</details>';
-  if(cur.phase==='jeu'&&pvAvail())o+='<button type="button" class="pvoice'+(cfg.hearMJ?' on':'')+'" data-a="pvoice" role="switch" aria-checked="'+!!cfg.hearMJ+'"><span>'+(cfg.hearMJ?(pvErr==='not_granted'?'🔇 Voix bloquée par le téléphone : touche pour réessayer':'🔊 Voix du maître du jeu : activée'):'🔈 Voix du maître du jeu : désactivée')+'</span><span class="sw" aria-hidden="true"><i></i></span></button>'+(cfg.hearMJ&&pvPending?'<button type="button" class="pvplay" data-a="pvplay">🔊 Nouvelle réponse : touche pour l\'écouter</button>':'');
+  if(cur.phase==='jeu'&&pvAvail())o+='<button type="button" class="pvoice'+(cfg.hearMJ?' on':'')+'" data-a="pvoice" role="switch" aria-checked="'+!!cfg.hearMJ+'"><span>'+(cfg.hearMJ?(pvErr==='not_granted'?'🔇 Voix bloquée par le téléphone : touche pour réessayer':'🔊 Voix du maître du jeu : activée'):'🔈 Voix du maître du jeu : désactivée')+'</span><span class="sw" aria-hidden="true"><i></i></span></button>'+(cfg.hearMJ&&pvPending?'<button type="button" class="pvplay" data-a="pvlocal">🔊 Nouvelle réponse : touche pour l\'écouter</button>':'');
   return '<div class="sheet">'+o+'</div>'}
 /* lancer de dés 3D : le résultat est tiré (crypto) au moment du clic, l'animation ne fait que le révéler */
 function throwDice(r,fin){
@@ -977,6 +1089,8 @@ function processActs(){if(!isMaster()||!cur)return;let ch=false;
   msgs.forEach(m=>{if(!m.act||applied.has(m.id))return;applied.add(m.id);ch=true;const a=m.act;
     if(a.t==='create'&&a.hero&&CL[a.hero.classe]&&!heroes.some(h=>h.id===a.hero.id)){const h=Object.assign({},a.hero);if(h.seat!=null){const old=heroes.find(x=>x.seat===h.seat);if(old)h.seat=null}h.pv=der(h).hpmax;heroes.push(h);P.hero(cur,h)}
     if(a.t==='ready'){const h=heroes.find(x=>x.id===a.hid);if(h&&!h.pret){h.pret=true;P.hero(cur,h)}}
+    /* un joueur demande au MJ de répéter : la TABLETTE relit sa dernière réponse */
+    if(a.t==='replay'&&Date.now()-(m.ts||0)<60000&&!isPhone()){setTimeout(replayMJ,0)}
     if(a.t==='rolled'){const n=(cur.demandes||[]).length;cur.demandes=(cur.demandes||[]).filter(r=>r.id!==a.rid);if(cur.demandes.length!==n)P.camp(cur)}});
   if(ch)store.set('applied',[...applied].slice(-500))}
 
@@ -1035,7 +1149,10 @@ function phoneVoice(){if(!pvInit){pvSeen();return}msgs.forEach(m=>{if(m.role!=='
 function onMsgs(){if(isPhone()){const me=myHero();specScan(false,me&&me.id);phoneVoice();return renderPhone()}processActs();if(cur&&cur.phase==='jeu')specScan(true,null);if(cur&&cur.phase==='jeu')renderPlay();else render();
   if(!isMaster()||!cur||cur.phase!=='jeu'||busy)return;if(mjErr&&Date.now()-mjErrAt<15000)return;const m=needsReply();if(!m)return;
   if(m.role==='roll'&&othersPending()&&Date.now()-m.ts<20000){clearTimeout(hT);hT=setTimeout(onMsgs,2500);return}
-  clearTimeout(hT);hT=setTimeout(()=>mjReply(false),m.role==='roll'?600:200)}
+  /* plusieurs joueurs : on laisse jusqu'à 1,2 s (au plus 3 s depuis le premier message) pour regrouper ce qu'ils disent ensemble */
+  const first=pendingSince(),multi=heroes.length>1;const wait=m.role==='roll'?400:multi?Math.max(150,Math.min(1200,3000-(Date.now()-first))):150;
+  clearTimeout(hT);hT=setTimeout(()=>mjReply(false),wait)}
+function pendingSince(){let a=null;for(let i=msgs.length-1;i>=0;i--)if(msgs[i].role==='assistant'){a=msgs[i];break}const cut=a?(a.re||a.ts||0):0;let t=Date.now();msgs.forEach(m=>{if((m.ts||0)>cut&&(m.role==='user'||m.role==='roll'))t=Math.min(t,m.ts||t)});return t}
 
 const Q={qui:{type:'string',description:'Nom du héros ou du joueur, ou « groupe »'}};
 function who(q){if(/^(groupe|tous|tout le monde)$/i.test(String(q||'').trim()))return heroes;const s=nz(q);const h=heroes.find(x=>nz(x.nom)===s||nz(x.joueur)===s)||heroes.find(x=>s&&(nz(x.nom).includes(s)||s.includes(nz(x.nom))));if(!h)throw new Error('Héros introuvable : '+q+'. Héros : '+heroes.map(x=>x.nom).join(', '));return[h]}
@@ -1070,7 +1187,7 @@ function prompt(){const c=cur,sc=scenOf(c),r=clock(c);
   return "Tu es le maître du jeu d'une partie de Donjons et Dragons (règles 2024), en français. Tu parles depuis une tablette posée au milieu d'une vraie table d'amis : ton texte est lu à voix haute. Sois fluide et vivant, comme un excellent MJ humain.\n"+
   (sc?"SCÉNARIO (secret, révèle-le au fil du jeu) : "+JSON.stringify({titre:sc.titre,ton:sc.ton,niveau:sc.niveau,but:sc.but,introduction_a_lire:sc.intro,ouverture:sc.ouverture,etapes:sc.etapes,pnj:sc.pnj,rebondissements:sc.rebondissements,fins:sc.fins,recadrage:sc.recadrage,adversaires:sc.adversaires})+"\nÉtape actuelle : "+((c.etape||0)+1)+" sur "+sc.etapes.length+(c.fini?" (terminé : "+c.fini+")":"")+". Les joueurs peuvent dévier et s'amuser : joue le jeu, puis ramène-les doucement vers le but avec les recadrages, sans jamais interdire. Signale les étapes et la fin avec l'outil scenario.\n":"PARTIE IMPROVISÉE : invente l'aventure, fixe un but clair dès l'ouverture, garde le cap vers un dénouement.\n")+
   (c.duree?"Durée indicative : environ "+durTxt(c.duree)+". Ce n'est PAS un chrono : laisse les joueurs jouer à leur rythme, dévier et s'amuser. Ne précipite jamais l'histoire, ne saute pas d'étape, ne termine jamais la partie à cause du temps : l'histoire finit seulement quand les héros atteignent ou ratent le but dans le récit.\n":"")+
-  "RÈGLES DE TABLE : les héros sont déjà créés (fiches ci-dessous) : ne refais pas de création ni de session zéro. Les joueurs te parlent sous la forme « Héros (joueur) : texte » ; « La table : … » vient du micro de la tablette, toujours ouvert : c'est une conversation orale, la transcription peut être approximative ou mélanger plusieurs voix ; devine qui parle d'après le contenu, et ignore les bavardages hors jeu. Les DÉS DES JOUEURS SONT VERROUILLÉS : pour chaque jet, appelle demander_jet, annonce-le, puis ARRÊTE-TOI et attends le résultat (lignes de jet). Ne lance jamais les dés à leur place. En combat : demande l'initiative au groupe, lance celle des monstres avec lancer_des, puis à chaque tour demande au héros ce qu'il fait ; s'il attaque, demander_jet type attaque, compare à la CA ; si ça touche, demander_jet type degats. Les monstres attaquent avec lancer_des, puis perso_pv. Utilise perso_pv, perso_etat, perso_objet, perso_niveau et perso_note pour tenir les fiches à jour (les joueurs les voient en direct sur leur téléphone). \nTU ES UN AGENT : tu agis toi-même, sans qu'on te le demande. Avant de parler, fais avec tes outils tout ce que la scène exige : dégâts et soins (perso_pv), états, butin (perso_objet), niveaux, notes d'indices, tours de combat (tours : debut après l'initiative, suivant après chaque action, fin), étapes du scénario, et memoire après chaque moment marquant. En combat, joue toi-même les monstres à leur tour (lancer_des puis perso_pv) et enchaîne jusqu'au prochain héros. Ne demande jamais aux joueurs de mettre leur fiche à jour : c'est ton travail. Reste rapide : quelques outils, puis tu racontes.\n"+
+  "RÈGLES DE TABLE : les héros sont déjà créés (fiches ci-dessous) : ne refais pas de création ni de session zéro. Les joueurs te parlent sous la forme « Héros (joueur) : texte » ; plusieurs joueurs peuvent parler en même temps : traite TOUS les messages reçus depuis ta dernière réponse, réponds à chacun dans un ordre logique, et si deux actions se contredisent, tranche ou demande précisément à qui de clarifier ; « La table : … » vient du micro de la tablette, toujours ouvert : c'est une conversation orale, la transcription peut être approximative ou mélanger plusieurs voix ; devine qui parle d'après le contenu, et ignore les bavardages hors jeu. Les DÉS DES JOUEURS SONT VERROUILLÉS : pour chaque jet, appelle demander_jet, annonce-le, puis ARRÊTE-TOI et attends le résultat (lignes de jet). Ne lance jamais les dés à leur place. En combat : demande l'initiative au groupe, lance celle des monstres avec lancer_des, puis à chaque tour demande au héros ce qu'il fait ; s'il attaque, demander_jet type attaque, compare à la CA ; si ça touche, demander_jet type degats. Les monstres attaquent avec lancer_des, puis perso_pv. Utilise perso_pv, perso_etat, perso_objet, perso_niveau et perso_note pour tenir les fiches à jour (les joueurs les voient en direct sur leur téléphone). \nTU ES UN AGENT : tu agis toi-même, sans qu'on te le demande. Avant de parler, fais avec tes outils tout ce que la scène exige : dégâts et soins (perso_pv), états, butin (perso_objet), niveaux, notes d'indices, tours de combat (tours : debut après l'initiative, suivant après chaque action, fin), étapes du scénario, et memoire après chaque moment marquant. En combat, joue toi-même les monstres à leur tour (lancer_des puis perso_pv) et enchaîne jusqu'au prochain héros. Ne demande jamais aux joueurs de mettre leur fiche à jour : c'est ton travail. Reste rapide : quelques outils, puis tu racontes.\n"+
   "JETS : ne demande JAMAIS un jet avant d'avoir raconté la scène. Un jet se demande seulement en réponse à une action qu'un joueur vient de déclarer, ou pour l'initiative ou une sauvegarde contre un danger déjà décrit. Ta réponse finale contient toujours le récit complet de ce qui se passe et pourquoi tu demandes le jet, jamais seulement « jet demandé ». Les héros commencent au niveau 1 : dose les adversaires pour qu'ils soient un défi sans tuer le groupe d'un coup.\n"+
   "OUTILS PUIS RÉCIT : appelle d'abord tous tes outils, puis écris ton récit une seule fois, à la fin. Ne répète jamais un paragraphe et ne fais jamais de résumé de ce que tu viens de dire.\n"+groupRule()+
   "STYLE : texte oral, sans markdown, sans listes, sans émojis ; 2 à 5 phrases vivantes, plus courtes pendant l'action ; donne une voix aux PNJ ; termine en interpellant un joueur précis par le nom de son héros. Tout public.\n"+
@@ -1109,14 +1226,14 @@ async function mjReply(force,extra,opening){
     const table0=conv[0].content;conv[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+table0};
     const tools=TOOLS.filter(t=>!opening||(t.name!=='demander_jet'&&t.name!=='lancer_des')).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:x=>{mjState(t.name==='demander_jet'?'demande un jet…':t.name==='lancer_des'?'lance les dés…':'met à jour les fiches…','think');return t.run(x||{})}}));
     if(tts)tts.stop();
-    const r=await sample(conv,{tools,cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');const L=$('log'),t=L.lastElementChild&&L.lastElementChild.querySelector&&L.lastElementChild.querySelector('.t');if(t&&L.lastElementChild.className==='m-mj')t.textContent=text;else renderLog();feed(text,false)}});
+    const r=await sample(conv,{tools,cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');if(tv.on)tvText();const L=$('log'),t=L.lastElementChild&&L.lastElementChild.querySelector&&L.lastElementChild.querySelector('.t');if(t&&L.lastElementChild.className==='m-mj')t.textContent=text;else renderLog();feed(text,false)}});
     let ans=dedupeAns((r&&r.text||'').trim());
     /* parfois l'IA utilise ses outils puis oublie de parler : on lui redemande le récit, sans outils, avec l'état à jour */
     if(!ans&&!ac.signal.aborted){mjState('raconte…','think');const pend=(cur.demandes||[]).map(x=>x.nom+' : '+reqTitle(x));
       const c2=conv.slice();c2[0]={role:'user',content:'[Consignes]\n'+prompt()+'\n\n[Table]\n'+table0};
       const nudge='[Table] Tu viens d\'utiliser tes outils'+(pend.length?' (jets en attente : '+pend.join(' ; ')+')':'')+'. Écris maintenant ta réponse aux joueurs : raconte ce qui se passe, puis interpelle un héros par son nom. N\'utilise aucun outil.';
       if(c2[c2.length-1].role==='user')c2[c2.length-1]={role:'user',content:c2[c2.length-1].content+'\n'+nudge};else c2.push({role:'user',content:nudge});
-      try{const r2=await sample(c2,{cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');renderLog()}});ans=dedupeAns((r2&&r2.text||'').trim())}catch(e2){console.warn('relance du récit',e2)}}
+      try{const r2=await sample(c2,{cache:false,signal:ac.signal,onText:({text})=>{live=text;mjState('raconte…','talk');if(tv.on)tvText();renderLog()}});ans=dedupeAns((r2&&r2.text||'').trim())}catch(e2){console.warn('relance du récit',e2)}}
     if(!ans)throw{code:'vide',message:'réponse vide'};live=null;feed(ans,true);P.msg(c,{role:'assistant',text:ans,re:upto});mjState('à vous de jouer','')}
   catch(e){live=null;mjErrAt=Date.now();mjErr=ac.signal.aborted?'Le maître du jeu a mis trop de temps.':e&&e.code==='not_granted'?'Clé d\'IA refusée : vérifie ta clé dans les réglages ⚙.':e&&e.code==='vide'?'Le maître du jeu n\'a pas trouvé ses mots : il va réessayer.':e&&e.code==='rate_limited'?'Le maître du jeu reprend son souffle : relance dans un instant.':'Le maître du jeu n\'a pas pu répondre ('+String(e&&(e.code||e.message)||'erreur').slice(0,60)+').';mjState('en attente','');console.warn('MJ',e)}
   finally{clearTimeout(tm);busy=false;mjBusyMark(c,0);renderLog();if(!mjErr)setTimeout(onMsgs,300)}
@@ -1132,16 +1249,17 @@ function earUI(){const rp=$('replay');if(rp){rp.hidden=!tts||!cur||cur.phase!=='
   e.className='ear'+(listening?(deaf()?' mute':' on'):'');
   e.className+=micOff?' mute':'';e.textContent=micOff?'🎙 Micro de la table coupé · toucher pour l\'activer':!listening?(speaking?'🔊 Le maître du jeu parle…':'🎙 Touchez l\'écran pour parler'):deaf()?'🎙 Le maître du jeu parle…':'🎙 Je vous écoute';$('mic').classList.toggle('on',listening);$('mic').setAttribute('aria-label',micOff?'Activer le micro de la table':'Couper le micro de la table')}
 setInterval(earUI,700);
-setInterval(()=>{if(!isPhone())return;const b=document.querySelector('.pvre');if(b){const t=(speaking||(SS&&SS.speaking))?'⏹ Arrêter':'🔁 Réécouter';if(b.textContent!==t)b.textContent=t}},500);
+setInterval(()=>{if(!isPhone())return;const b=document.querySelector('.pvre');if(b&&!/Demandé/.test(b.textContent)){const t=(speaking||(SS&&SS.speaking))?'⏹ Arrêter':'🔁 Faire répéter';if(b.textContent!==t)b.textContent=t}},500);
 function heard(t){t=String(t||'').trim();if(!t||!cur||cur.phase!=='jeu'||isEcho(t))return;draft=(draft+' '+t).trim();$('q').value=draft;clearTimeout(sendT);sendT=setTimeout(()=>{if($('q').value.trim()){say();draft=''}},750)}
 $('mic').onclick=()=>{if(!dict)return;if(!micOff){micOff=true;cfg.mjMic=false;saveCfg();if(listening)dict.stop().catch(()=>{});earUI();return}micOff=false;cfg.mjMic=true;saveCfg();startMic();earUI()};
 /* tablette : réécouter la dernière réponse du maître du jeu */
 (()=>{const b=document.createElement('button');b.type='button';b.id='replay';b.className='ear rp';b.hidden=true;b.textContent='🔁 Réécouter';$('ear').before(b);
-  b.onclick=()=>{if(!tts)return;if(speaking){tts.stop();return}const lm=[...msgs].reverse().find(m=>m.role==='assistant');const t=lm&&clean(lm.text);if(t){reopen=true;tts.speak(t.slice(0,1990),VO()).catch(()=>{})}}})();
+  b.onclick=()=>{if(!tts)return;if(speaking){tts.stop();return}replayMJ()}})();
+function replayMJ(){if(!tts)return;const lm=[...msgs].reverse().find(m=>m.role==='assistant');const t=lm&&clean(lm.text);if(t){reopen=true;tts.speak(t.slice(0,1990),VO()).catch(()=>{})}}
 $('ear').onclick=()=>{if(!micOff&&listening){micOff=true;cfg.mjMic=false;saveCfg();dict.stop().catch(()=>{});earUI();return}micOff=false;cfg.mjMic=true;saveCfg();startMic();earUI()};
 /* micro du téléphone du joueur : il parle, son message part au maître du jeu quand il arrête */
 /* micro du joueur : il coupe tout seul 5 s après le dernier mot, et le message part au MJ */
-const SILENCE=5000;let silT=null,heardAny=false,askTurn='',autoMicTried='';
+const SILENCE=3000;let silT=null,heardAny=false,askTurn='',autoMicTried='';
 function micSilence(){clearTimeout(silT);silT=setTimeout(()=>{if(listening&&dict)dict.stop().catch(()=>{})},heardAny?SILENCE:9000)}
 function phoneMic(auto){if(!dict)return;if(listening){clearTimeout(silT);dict.stop().catch(()=>{});return}if(!auto)pvHush();draft=(($('pTalk')||{}).value||'').trim();heardAny=false;
   let p;try{p=dict.start()}catch(e){p=Promise.reject(e)}micSilence();Promise.resolve(p).catch(e=>{clearTimeout(silT);if(e&&e.code==='not_granted'){dict=null}if(isPhone())renderPhone()})}
