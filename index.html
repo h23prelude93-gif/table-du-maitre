@@ -779,6 +779,8 @@ function goHome(){if(!cur||isPhone())return;releaseLease();try{tts&&tts.stop()}c
 document.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('#bHome')||e.target.closest('.top .logo')||e.target.closest('.top h1')))goHome()});
 addEventListener('pagehide',releaseLease);
 var wantOpen=null;
+/* filet de sécurité : si l'écran affiché ne correspond pas à l'état de la partie, on le redessine */
+setInterval(()=>{try{if(isPhone()||!cur||lockedNow)return;const jeu=cur.phase==='jeu';if($('vPlay').hidden===jeu||$('vPrep').hidden!==jeu)render()}catch(e){}},1500);
 
 const specQ=[],specSeen=new Set();let specOn=false,specInit=false;
 function spectateRoll(m,big){if(specQ.length>4)specQ.shift();specQ.push({m,big});if(!specOn)specNext()}
@@ -818,7 +820,9 @@ const P={
   del(c){camps=camps.filter(x=>x.id!==c.id);if(!DB)return local();(heroes||[]).forEach(h=>{if(cur&&cur.id===c.id)db.doc('camps/'+c.id+'/persos/'+h.id).delete().catch(()=>{})});db.doc('camps/'+c.id).delete().catch(warn)}
 };
 function warn(e){console.warn(e);mjState('souci de connexion à la base')}
-function listenAll(){if(!DB)return;db.collection('camps').onSnapshot(s=>{camps=s.docs.map(d=>Object.assign({},d.data()));const c=cur&&campById(cur.id);if(cur&&c){cur=c}ready0=true;route()},warn)}
+function listenAll(){if(!DB)return;db.collection('camps').onSnapshot(s=>{camps=s.docs.map(d=>Object.assign({},d.data()));const c=cur&&campById(cur.id),was=cur&&(cur.phase+'|'+(cur.fini||''));if(cur&&c){cur=c}ready0=true;route();
+    /* la partie a changé d'étape (préparation → jeu, fin) : on redessine tout de suite la table, sans attendre */
+    if(cur&&c&&was!==(c.phase+'|'+(c.fini||'')))render()},warn)}
 function openCamp(id){
   const c=campById(id);if(!c){wantOpen=id;return}wantOpen=null;const same=cur&&cur.id===id;cur=c;if(same)return render();
   if(unH){unH();unH=null}if(unM){unM();unM=null}heroes=[];msgs=[];
