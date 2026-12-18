@@ -67,7 +67,16 @@ const SS=('speechSynthesis' in window)?window.speechSynthesis:null;
 let stCb=null,pending=0,talking=false;
 const voices=()=>{try{return SS.getVoices()||[]}catch(e){return[]}};
 const frVoices=()=>voices().filter(v=>/^fr/i.test(v.lang));
-function pickVoice(name){const vs=voices(),fr=frVoices();return vs.find(v=>v.name===name)||vs.find(v=>v.name===LS.get(VOICE))||fr.find(v=>/fr[-_]CA/i.test(v.lang))||fr[0]||null}
+/* voix réalistes : les voix « Natural / Online / Premium » (Microsoft Edge, Windows, Android, Apple) passent en premier */
+const isNat=v=>/natural|neural|online|premium|enhanced|amélior|siri/i.test(v.name);
+const rankV=v=>(isNat(v)?0:2)+(/fr[-_]CA/i.test(v.lang)?0:1);
+const frSorted=()=>frVoices().sort((a,b)=>rankV(a)-rankV(b)||a.name.localeCompare(b.name));
+const bestVoice=()=>frSorted()[0]||null;
+function niceV(v){const m=v.name.match(/Microsoft (\S+) Online \(Natural\) - \S+ \(([^)]+)\)/);return(isNat(v)?'★ ':'')+(m?m[1]+' · '+m[2]+' · naturelle':v.name)}
+function pickVoice(name){const vs=voices(),fr=frVoices();
+  /* une seule fois : si une voix naturelle existe et que la voix choisie est robotique, on passe à la naturelle */
+  if(!LS.get('tdm_vnat')&&fr.some(isNat)){const sv=vs.find(v=>v.name===LS.get(VOICE));if(!sv||!isNat(sv)){const b=bestVoice();if(b)LS.set(VOICE,b.name)}LS.set('tdm_vnat','1')}
+  return vs.find(v=>v.name===name)||vs.find(v=>v.name===LS.get(VOICE))||bestVoice()}
 function setState(s,reason){const on=s==='speaking';if(on===talking)return;talking=on;try{stCb&&stCb({state:s,reason})}catch(e){}}
 function sayLines(lines,replace){return new Promise((res,rej)=>{
   if(replace){try{SS.cancel()}catch(e){}pending=0}
@@ -109,6 +118,7 @@ function settings(){let d=document.getElementById('dSet');
     '<p style="margin:0 0 10px;font-size:14px">Ces réglages restent sur <b>cet appareil seulement</b>. Mets-les uniquement sur la tablette du maître du jeu.</p>'+
     '<label class="lbl" for="sKey">Clé d\'IA (console.anthropic.com → API Keys)</label><input class="inp" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…">'+
     '<label class="lbl" for="sModel">Modèle</label><select class="inp" id="sModel"><option value="claude-haiku-5-5">Claude Haiku 5.5 · très économique</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 · meilleur récit, environ 20 fois plus cher</option></select>'+
+    '<p class="hint" id="sVox" style="margin:10px 0 0;font-size:13px;line-height:1.4"></p>'+
     '<p class="err" id="sMsg" hidden></p>'+
     '<div class="acts"><button type="button" class="pbtn" id="sDel">Retirer la clé</button><span style="flex:1"></span><button type="button" class="pbtn" id="sX">Fermer</button><button type="button" class="pbtn p" id="sOk">Tester et enregistrer</button></div>';
     document.body.appendChild(d);
@@ -120,7 +130,9 @@ function settings(){let d=document.getElementById('dSet');
       try{const r=await sample('Réponds uniquement par le mot : prêt');if(!r||!r.text)throw{code:'vide'};msg.textContent='✓ Clé valide. Rechargement…';setTimeout(()=>location.reload(),600)}
       catch(e){LS.set(KEY,old);msg.textContent=e&&e.code==='not_granted'?'Clé refusée : vérifie-la sur console.anthropic.com.':e&&e.code==='credit'?'Plus de crédit sur ton compte Anthropic (Billing).':'Échec du test ('+(e&&(e.code||e.message)||'erreur')+').'}}}
   d.querySelector('#sKey').value='';d.querySelector('#sKey').placeholder=LS.get(KEY)?'•••• clé enregistrée (laisse vide pour la garder)':'sk-ant-…';
-  d.querySelector('#sModel').value=LS.get(MODEL)||CFG.model||'claude-haiku-5-5';d.querySelector('#sMsg').hidden=true;d.showModal()}
+  d.querySelector('#sModel').value=LS.get(MODEL)||CFG.model||'claude-haiku-5-5';d.querySelector('#sMsg').hidden=true;
+  {const fr=frVoices(),n=fr.filter(isNat).length;d.querySelector('#sVox').textContent=n?'🎙 '+n+' voix réaliste'+(n>1?'s':'')+' trouvée'+(n>1?'s':'')+' (marquées ★ dans le menu des voix).':'🎙 Ce navigateur n\'a que des voix robotiques. Pour des voix réalistes gratuites, ouvre la table dans Microsoft Edge : ses voix « naturelles » (ex. Sylvie, Antoine, Thierry) apparaîtront avec une ★.'}
+  d.showModal()}
 function gear(){if(isSeat()){const g=document.getElementById('bSet');if(g)g.hidden=true;return}
   const top=document.getElementById('top');if(!top||document.getElementById('bSet'))return;
   const b=document.createElement('button');b.type='button';b.id='bSet';b.className='btn ic';b.title='Réglages du maître du jeu';b.setAttribute('aria-label','Réglages du maître du jeu');
@@ -129,7 +141,7 @@ function gear(){if(isSeat()){const g=document.getElementById('bSet');if(g)g.hidd
   /* sans clé : un bouton clair sur l'écran d'accueil pour configurer le MJ */
   if(!LS.get(KEY)){const t=setInterval(()=>{const L=document.getElementById('vLock');if(!L||L.querySelector('.setmj'))return;const x=document.createElement('button');x.type='button';x.className='big setmj';x.style.marginTop='18px';x.textContent='Je suis le maître du jeu : configurer cette tablette';x.onclick=settings;L.appendChild(x);clearInterval(t)},300)}
   /* les voix françaises de l'appareil dans le menu des voix */
-  const vox=document.getElementById('vox');const fill=()=>{const fr=frVoices();if(!vox||!fr.length)return;const cur=vox.value;vox.innerHTML=fr.map(v=>'<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name.replace(/</g,'&lt;')+'</option>').join('');const want=LS.get(VOICE);if(want&&fr.some(v=>v.name===want))vox.value=want;else if(fr.some(v=>v.name===cur))vox.value=cur};
+  const vox=document.getElementById('vox');const fill=()=>{const fr=frSorted();if(!vox||!fr.length)return;pickVoice();const cur=vox.value;vox.innerHTML=fr.map(v=>'<option value="'+v.name.replace(/"/g,'&quot;')+'">'+niceV(v).replace(/</g,'&lt;')+'</option>').join('');const want=LS.get(VOICE);if(want&&fr.some(v=>v.name===want))vox.value=want;else if(fr.some(v=>v.name===cur))vox.value=cur};
   if(vox){vox.addEventListener('change',()=>LS.set(VOICE,vox.value));fill();if(SS)SS.onvoiceschanged=fill}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',gear);else gear();
 window.addEventListener('hashchange',gear);
