@@ -42,6 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <header class="top" id="top">
   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6e6" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9h9zM3 7l4.5 2L12 17l4.5-8L21 7M7.5 9 3 17M16.5 9 21 17M12 17v5"/></svg></div>
   <h1>La Table du Maître<small id="subT">La tablette est le maître du jeu</small></h1>
+  <button class="btn" id="bHome" type="button" hidden>🏠 Menu</button>
   <button class="btn" id="bGames" type="button">Parties</button>
   <button class="btn hot" id="bNew" type="button">Nouvelle partie</button>
   <select class="btn" id="vox" aria-label="Voix du maître du jeu" style="padding:0 10px"><option value="buttery">Voix chaude</option><option value="rounded">Voix ronde</option><option value="glassy">Voix claire</option><option value="airy">Voix douce</option></select>
@@ -67,6 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <p>Pose cette tablette au milieu de la table : elle devient le maître du jeu. Chaque joueur crée son héros sur son téléphone.</p>
     <div class="steps"><div><b>1. Choisis une histoire</b><small>Un scénario de 15 minutes à une campagne, ou de l'improvisation.</small></div><div><b>2. Les joueurs scannent</b><small>Un code QR par place, le téléphone devient leur fiche.</small></div><div><b>3. Le MJ raconte</b><small>À voix haute, et il demande les jets de dés au bon moment.</small></div></div>
     <button class="big" type="button" id="bStart">Nouvelle partie</button>
+    <div class="homeg" id="homeGames"></div>
   </section>
 
 <style>
@@ -496,6 +498,13 @@ body.tv .book .bh .orb{display:none}
 @media(max-height:620px){body.tv .heroes{padding:8px 14px}body.tv .heroes .hc .art{display:none}body.tv .play{grid-template-columns:minmax(0,1fr) 280px}}
 .porb{display:block;width:100%;height:150px;margin:-10px 0 -6px}
 .tvb{font-size:20px;padding:4px 12px}
+.homeg{max-width:560px;margin:22px auto 0;display:grid;gap:10px}
+.homeg h3{margin:4px 0 2px;text-align:center;font:700 18px Cinzel,serif;color:var(--ink2,#5a3a1a)}
+.homeg .hg{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 12px;padding:12px 16px;border-radius:14px;border:1px solid rgba(120,80,30,.35);background:linear-gradient(#fffaf0,#f3e3c3);cursor:pointer;color:#2a1a0e;transition:transform .15s,box-shadow .15s}
+.homeg .hg:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(80,40,10,.2)}
+.homeg .hg b{font:700 17px Cinzel,serif}.homeg .hg small{grid-column:1;font:600 13px var(--ui);color:#7a5a3a}.homeg .hg span{grid-row:1/3;grid-column:2;font-size:20px;color:#a0601c}
+.homeg .hgall{justify-self:center;background:none;border:0;text-decoration:underline;font:700 14px var(--ui);color:#7a4a1a;cursor:pointer}
+.top .logo,.top h1{cursor:pointer}
 
 @media(prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
@@ -759,6 +768,18 @@ function checkWipe(){if(!cur||cur.phase!=='jeu'||cur.fini||!isMaster()||!heroes.
   const tell=()=>{if(busy){setTimeout(tell,800);return}mjReply(true,'[Table] '+(solo?'Le seul héros de la table est mort':'Tous les héros de la table sont morts')+' : la partie est TERMINÉE. Raconte une courte fin tragique (3 ou 4 phrases), sans proposer de suite, sans demander de jet et sans utiliser d\'outil.')};setTimeout(tell,400);renderPlay()}
 window.__tdm={heroes:()=>heroes,cur:()=>cur,der,forcedWeapon,deathSave,isDead};
 
+/* ===== menu principal : on ne rouvre plus automatiquement la dernière partie ===== */
+function homeList(){const L=$('homeGames');if(!L)return;const cs=[...camps].sort((a,b)=>(b.maj||b.cree||0)-(a.maj||a.cree||0)).slice(0,4);
+  L.innerHTML=cs.length?'<h3>Reprendre une partie</h3>'+cs.map(c=>'<button type="button" class="hg" data-open="'+esc(c.id)+'"><b>'+esc(c.nom)+'</b><small>'+(c.fini?'Terminée':c.phase==='jeu'?'En cours':'Préparation')+' · '+(c.nbj||1)+' joueur'+((c.nbj||1)>1?'s':'')+' · '+new Date(c.maj||c.cree).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+'</small><span>▶</span></button>').join('')+(camps.length>cs.length?'<button type="button" class="hgall" data-all="1">Toutes mes parties</button>':''):''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#homeGames button');if(!b)return;if(b.dataset.all){openGames();return}
+  const id=b.dataset.open;if(!campById(id))return;cfg.master[id]=true;saveCfg();store.set('last',id);openCamp(id)});
+function releaseLease(){try{if(cur&&!isPhone()&&cur.mjTab===TAB&&DB&&db.doc('camps/'+cur.id).update)db.doc('camps/'+cur.id).update({mjTs:0}).catch(()=>{})}catch(e){}}
+function goHome(){if(!cur||isPhone())return;releaseLease();try{tts&&tts.stop()}catch(e){}try{hush()}catch(e){}
+  if(unH){unH();unH=null}if(unM){unM();unM=null}cur=null;heroes=[];msgs=[];live=null;tv.on=false;document.body.classList.remove('tv');cancelAnimationFrame(tv.raf);render()}
+document.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('#bHome')||e.target.closest('.top .logo')||e.target.closest('.top h1')))goHome()});
+addEventListener('pagehide',releaseLease);
+var wantOpen=null;
+
 const specQ=[],specSeen=new Set();let specOn=false,specInit=false;
 function spectateRoll(m,big){if(specQ.length>4)specQ.shift();specQ.push({m,big});if(!specOn)specNext()}
 function specNext(){const it=specQ.shift();if(!it){specOn=false;return}specOn=true;const m=it.m,big=it.big;
@@ -799,7 +820,7 @@ const P={
 function warn(e){console.warn(e);mjState('souci de connexion à la base')}
 function listenAll(){if(!DB)return;db.collection('camps').onSnapshot(s=>{camps=s.docs.map(d=>Object.assign({},d.data()));const c=cur&&campById(cur.id);if(cur&&c){cur=c}ready0=true;route()},warn)}
 function openCamp(id){
-  const c=campById(id);if(!c)return;const same=cur&&cur.id===id;cur=c;if(same)return render();
+  const c=campById(id);if(!c){wantOpen=id;return}wantOpen=null;const same=cur&&cur.id===id;cur=c;if(same)return render();
   if(unH){unH();unH=null}if(unM){unM();unM=null}heroes=[];msgs=[];
   if(!DB){heroes=c._h||[];msgs=c._m||[];render();onMsgs();return}
   unH=db.collection('camps/'+id+'/persos').onSnapshot(s=>{heroes=s.docs.map(d=>Object.assign({},d.data()));render()},warn);
@@ -827,7 +848,7 @@ function leaseUI(){if(isPhone())return;const k=!roleKnown?'wait':!canMJ?'player'
 function route(){
   const s=seatOf();document.body.classList.toggle('phone',!!s);$('top').hidden=!!s;$('mb').hidden=!!s;$('ph').hidden=!s;
   if(s){if(!cur||cur.id!==s.c){if(campById(s.c))openCamp(s.c);else renderPhoneMissing()}else render();return}
-  if(!cur){const id=store.get('last',null);if(id&&campById(id)&&cfg.master[id])openCamp(id);else render()}else onMsgs();
+  if(!cur){if(wantOpen&&campById(wantOpen)){const w=wantOpen;wantOpen=null;openCamp(w)}else render()}else onMsgs();
 }
 window.addEventListener('hashchange',()=>{route()});
 
@@ -883,8 +904,8 @@ function render(){
   const lk=!roleKnown?'wait':!canMJ?'player':(cur&&wantsMJ()&&!leaseOK())?'busy':'';lockUI(lk);if(lk)return;
   $('subT').textContent=cur?cur.nom:'La tablette est le maître du jeu';
   $('vEmpty').hidden=!!cur;$('vPrep').hidden=!cur||cur.phase==='jeu';$('vPlay').hidden=!cur||cur.phase!=='jeu';
-  $('bNew').hidden=!canMJ;
-  if(!cur)return;
+  $('bNew').hidden=!canMJ;$('bHome').hidden=!cur;
+  if(!cur){homeList();return}
   if(cur.phase!=='jeu')renderPrep();else renderPlay();
 }
 function renderPrep(){if(!po.raf)po.raf=requestAnimationFrame(prepOrb);
