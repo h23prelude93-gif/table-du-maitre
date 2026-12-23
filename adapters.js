@@ -23,46 +23,64 @@ function mkdb(){if(DB)return DB;if(!fbOK())return null;
   return DB={collection:p=>Q(fs.collection(p)),doc:p=>{const r=fs.doc(p);return{set:o=>r.set(o),update:o=>r.update(o),delete:()=>r.delete(),get:()=>r.get()}}}}
 
 /* ---------- maître du jeu : API d'Anthropic, en continu ---------- */
+/* Sans consigne, les modèles récents réfléchissent en silence avant CHAQUE réponse : la table attendait pour rien.
+   Haiku : réflexion coupée (rythme rapide) ou légère ; Sonnet ne sait pas la couper : effort bas. */
+let sansReglage=false;
+const reglage=(model,pense)=>sansReglage?{}:/haiku-5/.test(model)?(pense?{output_config:{effort:pense>1?'medium':'low'}}:{thinking:{type:'disabled'}}):/(sonnet|opus)-5/.test(model)?{output_config:{effort:pense>1?'medium':'low'}}:{};
+const joint=(a,b)=>!a?b:!b?a:a.trim()+'\n\n'+b.trim();
+/* opts.recit : le récit est écrit avant les outils ; s'il est complet, on n'a pas besoin de rappeler l'IA après */
 async function sample(conv,opts={}){
   const key=LS.get(KEY);if(!key)throw{code:'not_granted',message:'clé d\'IA manquante'};
   const model=LS.get(MODEL)||CFG.model||'claude-haiku-5-5';
   const messages=typeof conv==='string'?[{role:'user',content:conv}]:conv.map(m=>({role:m.role,content:m.content}));
   const defs=opts.tools||[];
   const tools=defs.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));
-  let lastText='';
-  for(let turn=0;turn<10;turn++){
+  let dit='',lastText='';
+  for(let turn=0;turn<8;turn++){
     let res;
-    try{res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,
+    const envoi=()=>fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:opts.signal,
       headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       /* consignes fixes et outils gardés en mémoire par l'IA (cache) : réponses plus rapides et environ 10 fois moins chères à relire */
-      body:JSON.stringify({model,max_tokens:2600,stream:true,messages,...(opts.systeme?{system:[{type:'text',text:opts.systeme,cache_control:{type:'ephemeral'}}]}:{}),...(tools.length?{tools,...(opts.toolChoice&&turn===0?{tool_choice:opts.toolChoice}:{})}:{})})})}
+      body:JSON.stringify({model,max_tokens:opts.pense?4000:2600,stream:true,messages,...reglage(model,opts.pense),...(opts.systeme?{system:[{type:'text',text:opts.systeme,cache_control:{type:'ephemeral'}}]}:{}),...(tools.length?{tools,...(opts.toolChoice&&turn===0?{tool_choice:opts.toolChoice}:{})}:{})})});
+    try{res=await envoi()}
     catch(e){if(opts.signal&&opts.signal.aborted)throw e;throw{code:'reseau',message:String(e&&e.message||e)}}
     if(!res.ok){let t='';try{t=await res.text()}catch(e){}
+      /* un autre modèle ne connaît pas ce réglage : on recommence sans lui */
+      if(res.status===400&&!sansReglage&&/thinking|output_config|effort/i.test(t)){sansReglage=true;turn--;continue}
+      if(res.status===400&&opts.toolChoice&&/tool_choice/i.test(t)){opts=Object.assign({},opts,{toolChoice:null});turn--;continue}
       throw{code:res.status===401||res.status===403?'not_granted':res.status===429?'rate_limited':res.status===529||res.status===503?'overloaded':res.status===400&&/credit/i.test(t)?'credit':'http_'+res.status,message:t.slice(0,300)}}
     const blocks=[];let stop='',text='';
     const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
     const handle=ev=>{
-      if(ev.type==='content_block_start'){const b=ev.content_block||{};blocks[ev.index]=b.type==='tool_use'?{type:'tool_use',id:b.id,name:b.name,json:''}:{type:'text',text:''}}
+      if(ev.type==='content_block_start'){const b=ev.content_block||{};blocks[ev.index]=b.type==='tool_use'?{type:'tool_use',id:b.id,name:b.name,json:''}:b.type==='thinking'?{type:'thinking',thinking:b.thinking||'',signature:b.signature||''}:b.type==='redacted_thinking'?{type:'redacted_thinking',data:b.data||''}:{type:'text',text:''}}
       else if(ev.type==='content_block_delta'){const b=blocks[ev.index];if(!b)return;const d=ev.delta||{};
-        if(d.type==='text_delta'){b.text+=d.text;text+=d.text;try{opts.onText&&opts.onText({text})}catch(e){console.warn(e)}}
-        else if(d.type==='input_json_delta')b.json+=d.partial_json||''}
+        if(d.type==='text_delta'){b.text+=d.text;text+=d.text;try{opts.onText&&opts.onText({text:joint(dit,text)})}catch(e){console.warn(e)}}
+        else if(d.type==='input_json_delta')b.json+=d.partial_json||'';else if(d.type==='thinking_delta')b.thinking+=d.thinking||'';else if(d.type==='signature_delta')b.signature+=d.signature||''}
       else if(ev.type==='message_delta'){stop=(ev.delta&&ev.delta.stop_reason)||stop}
       else if(ev.type==='error'){throw{code:(ev.error&&ev.error.type)==='overloaded_error'?'overloaded':'erreur',message:ev.error&&ev.error.message}}};
-    for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    try{for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);
-        const line=chunk.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');if(!line)continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}handle(ev)}}
-    const content=blocks.filter(Boolean).map(b=>b.type==='text'?{type:'text',text:b.text}:{type:'tool_use',id:b.id,name:b.name,input:(()=>{try{return b.json?JSON.parse(b.json):{}}catch(e){return{}}})()}).filter(b=>b.type!=='text'||b.text.trim());
+        const line=chunk.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');if(!line)continue;let ev;try{ev=JSON.parse(line)}catch(e){continue}handle(ev)}}}
+    catch(e){if((opts.signal&&opts.signal.aborted)||(e&&e.code&&typeof e.code==='string'))throw e;throw{code:'reseau',message:String(e&&e.message||e)}}
+    if(stop==='refusal'&&!text.trim()&&!dit)throw{code:'refus',message:'réponse refusée'};
+    /* les blocs de réflexion doivent être rendus tels quels à l'IA avec le résultat des outils */
+    const content=blocks.filter(Boolean).map(b=>b.type==='text'?{type:'text',text:b.text}:b.type==='tool_use'?{type:'tool_use',id:b.id,name:b.name,input:(()=>{try{return b.json?JSON.parse(b.json):{}}catch(e){return{}}})()}:b).filter(b=>b.type!=='text'||b.text.trim());
     if(text.trim())lastText=text;
-    const uses=content.filter(b=>b.type==='tool_use');
-    if(stop!=='tool_use'||!uses.length)return{text:text.trim()?text:lastText};
+    const uses=content.filter(b=>b.type==='tool_use'),complet=opts.recit?joint(dit,text):text.trim()?text:lastText;
+    if(stop!=='tool_use'||!uses.length)return{text:complet};
     messages.push({role:'assistant',content});
-    const results=[];
+    const results=[];let rate=false,suite=false;
     for(const u of uses){const d=defs.find(x=>x.name===u.name);let out;
       try{out=d?await d.execute(u.input||{}):{erreur:'outil inconnu : '+u.name}}catch(e){out={erreur:String(e&&e.message||e)}}
-      results.push({type:'tool_result',tool_use_id:u.id,content:JSON.stringify(out===undefined?{ok:true}:out).slice(0,8000)})}
+      if(out&&out.erreur)rate=true;if(d&&d.suite)suite=true;
+      results.push({type:'tool_result',tool_use_id:u.id,...(out&&out.erreur?{is_error:true}:{}),content:JSON.stringify(out===undefined?{ok:true}:out).slice(0,8000)})}
     if(opts.unTour)return{text:lastText};
+    if(opts.recit){const fait=complet.trim().length>=24&&/[.!?…»"”)\]]\s*$/.test(complet.trim());
+      /* le récit est déjà dit et les outils ont marché : c'est fini, sans deuxième aller-retour */
+      if(fait&&!rate&&!suite)return{text:complet};
+      if(fait&&rate)results.push({type:'text',text:'Ton récit est déjà lu aux joueurs, ne le répète pas. Corrige seulement l\'outil qui a échoué, sans rien écrire de plus.'});dit=complet}
     messages.push({role:'user',content:results})}
-  return{text:lastText};
+  return{text:opts.recit?dit:lastText};
 }
 sample.plus=true;
 
@@ -101,8 +119,9 @@ function dis(x,g){return new Promise(fin=>{const nar=pickVoice(x.l.voice),q=voix
   const lance=()=>{const u=nU=new SpeechSynthesisUtterance(t),v=q.v;u.lang=v?v.lang:'fr-CA';if(v)u.voice=v;
     /* une voix robotique a besoin d'écarts plus marqués ; une voix naturelle joue déjà la ponctuation */
     const k=nat?.7:1.15;u.pitch=borne(1+((x.p||1)-1)*k*(x.l.perso?1:.9)+(q.p-1),.35,1.95);u.rate=borne(1+((x.r||1)-1)*(nat?.9:1.05),.6,1.6);u.volume=borne(x.v==null?1:x.v,.3,1);
-    let k0=-1;const dit=i=>{if(i!==k0&&x.L[i]){k0=i;ligne(x.L[i])}};u.onstart=()=>{if(g!==nGen)return clos();dep=true;clearTimeout(tm);setState('speaking');dit(0);tm=setTimeout(()=>{/* la voix s'est perdue en route */try{SS.cancel()}catch(e){}clos('long')},3500+t.length*150/u.rate)};
-    u.onboundary=e=>{let i=0;while(i+1<x.pos.length&&x.pos[i+1]<=(e.charIndex||0))i++;dit(i)};u.onend=()=>clos();u.onerror=e=>{const c=e&&e.error||'voix';if(g!==nGen||c==='interrupted'||c==='canceled')return clos(c);if(!dep&&essai++<1)return setTimeout(lance,200);clos(c)};
+    /* la voix s'est perdue en route : on n'attend pas plus que la durée normale de ce qui reste à dire */
+    const perdue=()=>{try{SS.cancel()}catch(e){}clos('long')};let k0=-1;const dit=i=>{if(i!==k0&&x.L[i]){k0=i;ligne(x.L[i])}};u.onstart=()=>{if(g!==nGen)return clos();dep=true;clearTimeout(tm);setState('speaking');dit(0);tm=setTimeout(perdue,2600+t.length*110/u.rate)};
+    u.onboundary=e=>{let i=0;while(i+1<x.pos.length&&x.pos[i+1]<=(e.charIndex||0))i++;dit(i);if(dep&&!ok&&e.charIndex>0){clearTimeout(tm);tm=setTimeout(perdue,2200+Math.max(0,t.length-e.charIndex)*110/u.rate)}};u.onend=()=>clos();u.onerror=e=>{const c=e&&e.error||'voix';if(g!==nGen||c==='interrupted'||c==='canceled')return clos(c);if(!dep&&essai++<1)return setTimeout(lance,200);clos(c)};
     tm=setTimeout(()=>{if(dep||ok)return;if(essai++<1){try{SS.cancel()}catch(e){}setTimeout(lance,150)}else clos('muet')},4000);try{SS.speak(u)}catch(e){clos('voix')}};lance()})}
 async function nJoue(){if(nOn)return;nOn=true;const g=nGen;let err='',n=0;while(nQ.length&&g===nGen){const x=nQ.shift();if(x.av&&(n||x.av>600))await attend(Math.min(2200,x.av));if(g!==nGen)return;const e=await dis(x,g);if(g!==nGen)return;n++;if(e&&!['long','interrupted','canceled'].includes(e))err=e;if(x.ap&&nQ.length)await attend(Math.max(0,x.ap-(x.l&&isNat(pickVoice(x.l.voice)||{name:''})?160:60)))}
   if(g!==nGen)return;nOn=false;if(nQ.length)return nJoue();setState('idle','completed');if(err&&n)nErr=err}
