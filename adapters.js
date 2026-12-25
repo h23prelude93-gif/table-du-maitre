@@ -24,7 +24,7 @@ function mkdb(){if(DB)return DB;if(!fbOK())return null;
 
 /* ---------- maître du jeu : API d'Anthropic, en continu ---------- */
 /* Sans consigne, les modèles récents réfléchissent en silence avant CHAQUE réponse : la table attendait pour rien.
-   Haiku : réflexion coupée (rythme rapide) ou légère ; Sonnet ne sait pas la couper : effort bas. */
+   Haiku : réflexion coupée (rythmes rapide et équilibré) ou légère (conteur) ; Sonnet ne sait pas la couper : effort bas. */
 let sansReglage=false;
 const reglage=(model,pense)=>sansReglage?{}:/haiku-5/.test(model)?(pense?{output_config:{effort:pense>1?'medium':'low'}}:{thinking:{type:'disabled'}}):/(sonnet|opus)-5/.test(model)?{output_config:{effort:pense>1?'medium':'low'}}:{};
 const joint=(a,b)=>!a?b:!b?a:a.trim()+'\n\n'+b.trim();
@@ -33,6 +33,8 @@ async function sample(conv,opts={}){
   const key=LS.get(KEY);if(!key)throw{code:'not_granted',message:'clé d\'IA manquante'};
   const model=LS.get(MODEL)||CFG.model||'claude-haiku-5-5';
   const messages=typeof conv==='string'?[{role:'user',content:conv}]:conv.map(m=>({role:m.role,content:m.content}));
+  /* l'histoire déjà racontée reste en mémoire chez l'IA d'une réponse à l'autre : elle la relit plus vite et environ 10 fois moins cher */
+  {const k=messages.length-2;if(opts.systeme&&k>=1&&messages[k].role==='assistant'&&typeof messages[k].content==='string'&&messages[k].content.trim())messages[k]={role:'assistant',content:[{type:'text',text:messages[k].content.replace(/\s+$/,''),cache_control:{type:'ephemeral'}}]}}
   const defs=opts.tools||[];
   const tools=defs.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));
   let dit='',lastText='';
@@ -120,8 +122,8 @@ function dis(x,g){return new Promise(fin=>{const nar=pickVoice(x.l.voice),q=voix
     /* une voix robotique a besoin d'écarts plus marqués ; une voix naturelle joue déjà la ponctuation */
     const k=nat?.7:1.15;u.pitch=borne(1+((x.p||1)-1)*k*(x.l.perso?1:.9)+(q.p-1),.35,1.95);u.rate=borne(1+((x.r||1)-1)*(nat?.9:1.05),.6,1.6);u.volume=borne(x.v==null?1:x.v,.3,1);
     /* la voix s'est perdue en route : on n'attend pas plus que la durée normale de ce qui reste à dire */
-    const perdue=()=>{try{SS.cancel()}catch(e){}clos('long')};let k0=-1;const dit=i=>{if(i!==k0&&x.L[i]){k0=i;ligne(x.L[i])}};u.onstart=()=>{if(g!==nGen)return clos();dep=true;clearTimeout(tm);setState('speaking');dit(0);tm=setTimeout(perdue,2600+t.length*110/u.rate)};
-    u.onboundary=e=>{let i=0;while(i+1<x.pos.length&&x.pos[i+1]<=(e.charIndex||0))i++;dit(i);if(dep&&!ok&&e.charIndex>0){clearTimeout(tm);tm=setTimeout(perdue,2200+Math.max(0,t.length-e.charIndex)*110/u.rate)}};u.onend=()=>clos();u.onerror=e=>{const c=e&&e.error||'voix';if(g!==nGen||c==='interrupted'||c==='canceled')return clos(c);if(!dep&&essai++<1)return setTimeout(lance,200);clos(c)};
+    const perdue=()=>{try{SS.cancel()}catch(e){}clos('long')};let k0=-1;const dit=i=>{if(i!==k0&&x.L[i]){k0=i;ligne(x.L[i])}};u.onstart=()=>{if(g!==nGen)return clos();dep=true;clearTimeout(tm);setState('speaking');dit(0);tm=setTimeout(perdue,4000+t.length*150/u.rate)};
+    u.onboundary=e=>{let i=0;while(i+1<x.pos.length&&x.pos[i+1]<=(e.charIndex||0))i++;dit(i);if(dep&&!ok&&e.charIndex>0){clearTimeout(tm);tm=setTimeout(perdue,4000+Math.max(0,t.length-e.charIndex)*150/u.rate)}};u.onend=()=>clos();u.onerror=e=>{const c=e&&e.error||'voix';if(g!==nGen||c==='interrupted'||c==='canceled')return clos(c);if(!dep&&essai++<1)return setTimeout(lance,200);clos(c)};
     tm=setTimeout(()=>{if(dep||ok)return;if(essai++<1){try{SS.cancel()}catch(e){}setTimeout(lance,150)}else clos('muet')},4000);try{SS.speak(u)}catch(e){clos('voix')}};lance()})}
 async function nJoue(){if(nOn)return;nOn=true;const g=nGen;let err='',n=0;while(nQ.length&&g===nGen){const x=nQ.shift();if(x.av&&(n||x.av>600))await attend(Math.min(2200,x.av));if(g!==nGen)return;const e=await dis(x,g);if(g!==nGen)return;n++;if(e&&!['long','interrupted','canceled'].includes(e))err=e;if(x.ap&&nQ.length)await attend(Math.max(0,x.ap-(x.l&&isNat(pickVoice(x.l.voice)||{name:''})?160:60)))}
   if(g!==nGen)return;nOn=false;if(nQ.length)return nJoue();setState('idle','completed');if(err&&n)nErr=err}
